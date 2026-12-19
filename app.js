@@ -27,17 +27,17 @@ const NAV = [
   {id:'duas', href:'duas.html', label:'Duas & Sunnahs'}
 ];
 /* SunLoop mark (also the favicon): an aqua loop around a warm sun. Used inside the app, e.g. the chat header. */
-const MARK = (size = 32) => `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">
-  <circle cx="16" cy="16" r="15" fill="#0B0C10"/>
-  <path d="M16 4.2A11.8 11.8 0 1 1 5.6 10.4" fill="none" stroke="#66FCF1" stroke-width="3" stroke-linecap="round"/>
-  <path d="M3.4 6.9l2.2 3.9 4.2-1.6" fill="none" stroke="#66FCF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="16" cy="17" r="5.6" fill="#FFB547"/>
-  <path d="M16 8.6v2M10.6 11.4l1.4 1.4M21.4 11.4l-1.4 1.4" stroke="#FFB547" stroke-width="1.8" stroke-linecap="round"/>
-</svg>`;
-/* Header lockup: the Sunway logo exactly as supplied (assets/sunway-logo.png, shown at its own
-   proportions on a light pill so it reads on the dark header) plus the SunLoop wordmark. */
+/* SunLoop mark ("Orbit"): the sun with a tilted orbit and one dot travelling round it.
+   The orbit uses the theme accent, so it reads on dark and light; the back half of the
+   orbit is drawn before the sun and the front half after it. */
+const ORBIT = `<g transform="rotate(-24 32 32)"><path d="M5 32A27 10.5 0 0 1 59 32" fill="none" stroke="var(--accent,#66FCF1)" stroke-width="3.6" stroke-linecap="round"/></g>
+  <circle cx="32" cy="32" r="12.5" fill="#FFB547"/>
+  <circle cx="32" cy="32" r="16.5" fill="none" stroke="#FFB547" stroke-width="1.6" stroke-dasharray="3 4" opacity=".7"/>
+  <g transform="rotate(-24 32 32)"><path d="M59 32A27 10.5 0 0 1 5 32" fill="none" stroke="var(--accent,#66FCF1)" stroke-width="3.6" stroke-linecap="round"/><circle cx="59" cy="32" r="4.4" fill="var(--accent,#66FCF1)"/></g>`;
+const MARK = (size = 32) => `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${ORBIT}</svg>`;
+/* Header lockup: the SunLoop mark plus the wordmark. */
 const WORDMARK = `<span class="wm"><span class="s">Sun</span><span class="l">Loop</span></span>`;
-const LOGO = `<span class="unipill"><img src="assets/sunway-logo.png" alt="Sunway University logo" width="36" height="36" decoding="async"></span>${WORDMARK}`;
+const LOGO = `${MARK(38)}${WORDMARK}`;
 const navLinks = () => NAV.map((n, i) => `<a href="${n.href}" style="--i:${i}"${n.id === PAGE ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
 
 function buildShell(){

@@ -45,7 +45,7 @@ Every page shares the header (top nav on desktop, a slide-out drawer on phones a
   - Dark by default: near-black `#0B0C10`, surfaces `#1F2833`, body text `#C5C6C7`, a neon-aqua accent `#66FCF1` (`#45A29E` for hovers and borders) and one warm sun colour `#FFB547`. The light theme is the same palette on off-white with a deep-teal accent.
   - The four trust-tier colours keep their meaning and stay distinct from the accent and the sun.
   - Uppercase condensed headlines (Archivo at `font-stretch` 66–70%, weight 800); solid and outlined buttons with a soft glow; a faint dot texture and glows, all CSS.
-  - Header lockup: the Sunway University logo (`assets/sunway-logo.png`, unchanged) on a light pill, with the SunLoop wordmark. The favicon is `assets/favicon.svg`. The footer says it is an unofficial student project.
+  - Logo: the original SunLoop "Orbit" mark (a sun with a tilted orbit and one dot travelling round it) beside the SunLoop wordmark. The same mark is the favicon (`assets/favicon.svg`) and appears in the chat and footer. The footer says it is an unofficial student project.
   - Motion:
     - A word-by-word headline reveal and a drifting hero glow.
     - Scroll reveals and card lifts.
