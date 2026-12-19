@@ -1,0 +1,1 @@
+pageRender = () => {}; boot(() => {});

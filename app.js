@@ -1,0 +1,489 @@
+/* CampusLoop shared code: page shell (header, drawer, footer), theme, saved state,
+   trust rules, voting, answer and event cards, the details modal, campus walking
+   graph, and prayer times with reminders. Every page loads data.js, then this file,
+   then its own page script. */
+
+/* ---------- Small helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smooth = () => reduceMotion() ? 'auto' : 'smooth';
+const PAGE = document.body.dataset.page || 'home';
+let tt;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); }
+
+/* ---------- Page shell: the same header, drawer and footer on every page ---------- */
+const NAV = [
+  {id:'home', href:'index.html', label:'Ask'},
+  {id:'reports', href:'reports.html', label:'Reports'},
+  {id:'events', href:'events-map.html', label:'Events & map'},
+  {id:'lostfound', href:'lostfound.html', label:'Lost & Found'},
+  {id:'duas', href:'duas.html', label:'Duas & Sunnahs'}
+];
+const LOGO = `<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#f29100"/><path d="M8 14.5l4 4 8-9" stroke="#233369" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const navLinks = () => NAV.map(n => `<a href="${n.href}"${n.id === PAGE ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
+
+function buildShell(){
+  const h = $('site-header');
+  h.innerHTML = `<div class="wrap">
+    <a class="logo" href="index.html" aria-label="CampusLoop home">${LOGO}<span>CampusLoop</span></a>
+    <nav class="topnav" aria-label="Main">${navLinks()}</nav>
+    <div class="pray" id="pray">
+      <button class="hbtn" id="prayBtn" type="button" aria-expanded="false" aria-controls="prayPop">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7.5 7.5 0 1 0 16.8 15 6 6 0 0 1 13.5 3.2z" fill="#f29100"/></svg>
+        <span id="prayNext">Prayer times</span>
+      </button>
+      <div class="pop" id="prayPop">
+        <div class="pop-in">
+          <h3>Prayer times today</h3>
+          <ul class="times" id="times"></ul>
+          <label class="row"><input type="checkbox" id="rOn"> Notify me before each prayer</label>
+          <label class="row" style="display:block">How early
+            <select id="rMin"><option value="0">At the time of prayer</option><option value="5">5 minutes before</option><option value="10" selected>10 minutes before</option><option value="15">15 minutes before</option></select>
+          </label>
+          <div class="votes"><button class="vote" type="button" id="rTest">Test it</button><button class="vote" type="button" data-route="nearest">Nearest musolla</button></div>
+          <p class="hint" id="rNote" style="margin-top:10px">Bandar Sunway, JAKIM-style angles. May differ from e-Solat by a minute or two. Reminders work while a CampusLoop page is open.</p>
+        </div>
+      </div>
+    </div>
+    <button class="hbtn" id="theme" type="button" aria-label="Switch to dark mode"></button>
+    <button class="hbtn menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>
+    </button>
+  </div>`;
+  $('site-footer').innerHTML = `<div class="wrap">
+    <b style="font:800 20px Archivo,sans-serif">CampusLoop</b>
+    <p>Official answers come from Sunway's public pages, linked in each answer; check them before relying on hours. Student reports, Lost & Found posts and vote counts are demo samples. Everything you add is saved in this browser only; a shared database would make it visible to every student. CampusLoop is a student project, not an official Sunway service.</p>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="drawer" id="drawer" hidden>
+      <div class="backdrop" data-close></div>
+      <div class="dpanel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="dtop"><b style="font:800 20px Archivo,sans-serif">CampusLoop</b><button class="x" type="button" data-close>Close</button></div>
+        <nav aria-label="Main">${navLinks()}</nav>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><button class="x" type="button" id="mClose">Close</button><div id="mBody"></div></div></div>
+    <div class="ping" id="ping" role="alert" aria-live="assertive"></div>`);
+}
+buildShell();
+
+/* ---------- Mobile drawer: backdrop, Esc, link click, focus trap, focus return ---------- */
+const drawer = $('drawer'), menuBtn = $('menuBtn');
+const focusables = el => [...el.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+function openDrawer(){
+  drawer.hidden = false; document.body.classList.add('locked');
+  menuBtn.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => { drawer.classList.add('open'); (drawer.querySelector('[aria-current]') || focusables(drawer)[0])?.focus(); });
+}
+function closeDrawer(){
+  if (drawer.hidden) return;
+  drawer.classList.remove('open'); document.body.classList.remove('locked');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  const done = () => { drawer.hidden = true; };
+  reduceMotion() ? done() : setTimeout(done, 220);
+  menuBtn.focus();
+}
+menuBtn.addEventListener('click', () => drawer.hidden ? openDrawer() : closeDrawer());
+drawer.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.closest('a')) closeDrawer(); });
+drawer.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.stopPropagation(); closeDrawer(); return; }
+  if (e.key !== 'Tab') return;
+  const f = focusables(drawer); if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+matchMedia('(min-width:1181px)').addEventListener('change', e => { if (e.matches) closeDrawer(); });
+
+/* ---------- Saved state (this browser only) ---------- */
+const LS = 'campusloop.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){}
+const added = saved.added || [];          // reports submitted in this browser
+const myVotes = saved.votes || {};        // id -> 1 (confirm) | -1 (dispute)
+const extra = saved.extra || {};          // demo-mode votes: id -> {agree, dispute, last}
+const addedEvents = saved.events || [];   // events added in this browser
+function persist(){
+  try { localStorage.setItem(LS, JSON.stringify({added, votes:myVotes, extra, voteDays:saved.voteDays, events:addedEvents})); return true; }
+  catch(e){ toast('This browser\'s storage is full, so that change was not saved.'); return false; }
+}
+
+const all = () => [...SEED, ...added];
+const allEvents = () => [...EVENTS, ...addedEvents];
+const byId = id => [...all(), ...allEvents()].find(k => k.id === id);
+
+/* counts include this browser's vote and any demo votes */
+function counts(k){
+  const v = myVotes[k.id] || 0, x = extra[k.id] || {};
+  return {
+    agree: k.agree + (v === 1 ? 1 : 0) + (x.agree || 0),
+    dispute: k.dispute + (v === -1 ? 1 : 0) + (x.dispute || 0),
+    last: [k.last, x.last, v === 1 ? saved.voteDays?.[k.id] : null].filter(Boolean).sort().pop()
+  };
+}
+
+/* ---------- Trust rules ---------- */
+function tier(k){
+  if (k.src === 'official') return 'official';
+  const c = counts(k), n = c.agree + c.dispute;
+  return c.agree >= 5 && c.agree / n >= 0.8 ? 'verified' : 'unverified';
+}
+function disputed(k){
+  if (k.src === 'official') return false;
+  const c = counts(k), n = c.agree + c.dispute;
+  return c.dispute >= 3 && c.dispute / n >= 0.6;
+}
+/* a verified student report that contradicts this official answer */
+const challengers = k => all().filter(s => s.conflict === k.id && tier(s) === 'verified');
+function confidence(k){
+  const t = tier(k), c = counts(k);
+  if (t === 'official') return challengers(k).length ? 'Medium' : 'High';
+  if (t === 'verified') return c.agree >= 10 ? 'High' : 'Medium';
+  return 'Low';
+}
+const LABEL = {official:'Official', verified:'Community verified', unverified:'Unverified'};
+
+/* ---------- Rendering helpers ---------- */
+function ago(d){
+  if (!d) return 'never';
+  const [y, m, dd] = d.split('-').map(Number);
+  const n = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(y, m - 1, dd)) / 864e5);
+  return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 14 ? n + ' days ago' : new Date(y, m - 1, dd).toLocaleDateString(undefined, {day:'numeric', month:'short'});
+}
+const badge = k => {
+  const t = tier(k);
+  let b = `<span class="badge ${t}">${LABEL[t]}</span>`;
+  if (disputed(k)) b += ` <span class="badge disputed">Disputed</span>`;
+  else if (k.conflict) b += ` <span class="badge conflict">Contradicts official</span>`;
+  return b;
+};
+const meter = c => `<span class="conf"><span class="meter ${c}" aria-hidden="true"><i></i><i></i><i></i></span>${c}</span>`;
+
+/* Pitch demo mode: every vote click counts as a new student. Kept for this tab across pages. */
+const demoOn = () => { try { return sessionStorage.getItem(LS + '.demo') === '1'; } catch(e){ return false; } };
+
+function voteRow(k){
+  if (k.mine && !demoOn()) return `<div class="votes"><small>Your report. Classmates will confirm it.</small></div>`;
+  const v = demoOn() ? 0 : (myVotes[k.id] || 0), c = counts(k);
+  return `<div class="votes">
+    <button class="vote up" type="button" data-vote="1" data-id="${esc(k.id)}" aria-pressed="${v === 1}">Confirm · ${c.agree}</button>
+    <button class="vote down" type="button" data-vote="-1" data-id="${esc(k.id)}" aria-pressed="${v === -1}">Dispute · ${c.dispute}</button>
+    <small>${k.src === 'official' ? 'Still accurate?' : 'Been there?'}</small>
+  </div>`;
+}
+
+function answerCard(k, primary){
+  const t = tier(k), c = counts(k), conf = confidence(k);
+  let warn = '';
+  if (t === 'official' && challengers(k).length) warn = `<div class="warn">Students have verified a report that contradicts this: “${esc(challengers(k)[0].claim)}” It may be out of date.</div>`;
+  else if (disputed(k)) warn = `<div class="warn">Most students who checked say this is wrong. Do not rely on it.</div>`;
+  else if (k.conflict && t !== 'verified') warn = `<div class="warn">This contradicts the official answer. It will not replace it unless enough students confirm it.</div>`;
+  else if (t === 'unverified') warn = `<div class="warn">Only reported by one student so far. Check before you rely on it.</div>`;
+  return `<div class="ans ${primary ? 'primary ' : ''}${disputed(k) ? 'disputed' : t}"><span class="ln"></span>
+    <div>${badge(k)}</div>
+    <dl class="facts">
+      <dt>When</dt><dd>${esc(k.when || 'Not listed')}</dd>
+      <dt>Where</dt><dd>${esc(k.place || 'Not given')}</dd>
+      <dt>Answer</dt><dd class="claim">${esc(k.claim)}</dd>
+      <dt>Source</dt><dd>${k.src === 'official' ? (k.url ? `<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.doc)}</a>` : esc(k.doc)) : 'Student report' + (k.by ? ' by ' + esc(k.by) : '') + (k.sample ? ' (demo sample)' : '')}</dd>
+      <dt>Confirmation</dt><dd>${c.agree} student${c.agree === 1 ? '' : 's'} agree${c.agree === 1 ? 's' : ''}${c.dispute ? ', ' + c.dispute + ' dispute' : ''}</dd>
+      <dt>Last verified</dt><dd>${ago(c.last)}</dd>
+      <dt>Confidence</dt><dd>${meter(conf)}</dd>
+    </dl>${warn}${k.room ? `<button class="link" type="button" data-route="${esc(k.room)}">Show walking route on the map</button>` : ''}${voteRow(k)}
+  </div>`;
+}
+
+/* ---------- Events helpers ---------- */
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const parse = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd || 1); };
+const todayStr = () => ymd(new Date());
+const evEnd = e => e.end || e.start;
+const evOn = (e, d) => e.start && e.start <= d && d <= evEnd(e);
+const evInMonth = (e, y, m) => { const k = y + '-' + String(m + 1).padStart(2, '0'); return e.month === k || (e.start && e.start.slice(0, 7) <= k && evEnd(e).slice(0, 7) >= k); };
+function whenText(e){
+  if (e.month) { const d = parse(e.month + '-01'); return d.toLocaleDateString('en-GB', {month:'long', year:'numeric'}) + ' (day not listed)'; }
+  const o = {weekday:'short', day:'numeric', month:'short', year:'numeric'}, a = parse(e.start).toLocaleDateString('en-GB', o);
+  return e.end && e.end !== e.start ? a + ' to ' + parse(e.end).toLocaleDateString('en-GB', o) : a;
+}
+function shortWhen(e){
+  if (e.month) return parse(e.month + '-01').toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+  const o = {day:'numeric', month:'short'}, a = parse(e.start).toLocaleDateString('en-GB', o);
+  return (e.end && e.end !== e.start ? a + '–' + parse(e.end).toLocaleDateString('en-GB', o) : a) + (e.time ? ', ' + e.time : '');
+}
+function evCard(e){
+  const past = (e.month ? e.month + '-31' : evEnd(e)) < todayStr(), d = e.start ? parse(e.start) : null;
+  const na = t => `<span class="na">${t}</span>`;
+  return `<article class="ev${past ? ' past' : ''}">
+    <div class="date">${d ? `<b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span>` : `<b>?</b><span>${MON[parse(e.month + '-01').getMonth()]}</span>`}</div>
+    <div>
+      <div>${e.src === 'official' ? '<span class="badge official">Public listing</span>' : badge(e)}${past ? ' <span class="badge conflict">Past</span>' : ''}</div>
+      <h3>${esc(e.title)}</h3><div class="org">${esc(e.org)}</div>
+      <dl class="facts">
+        <dt>When</dt><dd>${esc(whenText(e))}${e.time ? ', ' + esc(e.time) : ''}${!e.time ? ' · ' + na('time not listed') : ''}</dd>
+        <dt>Where</dt><dd>${e.place ? esc(e.place) : na('Not listed')}</dd>
+        <dt>Price</dt><dd>${e.price ? esc(e.price) : na('Not listed in the public listing')}</dd>
+        ${e.note ? `<dt>Note</dt><dd>${esc(e.note)}</dd>` : ''}
+      </dl>
+      ${e.url ? `<a class="src" href="${esc(e.url)}" target="_blank" rel="noopener">Source: ${esc(e.url.replace(/^https?:\/\//, '').split('/')[0])}</a>` : ''}
+      ${e.src === 'student' ? voteRow(e) : ''}
+    </div>
+  </article>`;
+}
+
+/* compact card: a status line on top, then When and Where; the details open in the modal */
+function mini(k){
+  const ev = !!k.title, t = disputed(k) ? 'disputed' : (ev && k.src === 'official' ? 'official' : tier(k));
+  const when = ev ? shortWhen(k) : (k.when || 'Not listed'), where = k.place || 'Not listed';
+  const what = (ev ? k.title : k.claim) + ' (' + (t === 'disputed' ? 'Disputed' : LABEL[t]) + ')';
+  return `<button type="button" class="mini ${t}" data-open="${esc(k.id)}" aria-label="${esc(what)}. When: ${esc(when)}. Where: ${esc(where)}." title="${esc(what)}">
+    <span class="ln"></span><small>When</small><b>${esc(when)}</b><small>Where</small><b>${esc(where)}</b></button>`;
+}
+
+/* ---------- Details modal ---------- */
+let modalId = null, modalFrom = null;
+function renderModal(){
+  const m = $('modal'), k = modalId && byId(modalId);
+  if (!k) { m.hidden = true; return; }
+  $('mBody').innerHTML = k.title ? evCard(k) : answerCard(k, true);
+  m.hidden = false;
+}
+function openModal(id){ modalFrom = document.activeElement; modalId = id; renderModal(); $('mClose').focus(); }
+function closeModal(){ modalId = null; $('modal').hidden = true; modalFrom?.focus?.(); }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { openModal(o.dataset.open); return; }
+  if (e.target.id === 'modal' || e.target.id === 'mClose' || (e.target.closest('#modal') && e.target.closest('[data-route],[data-add],[data-go]'))) closeModal();
+});
+$('modal').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); return; }
+  if (e.key !== 'Tab') return;
+  const f = focusables($('modal')); if (!f.length) return;
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+  else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+});
+
+/* The page script sets this; it redraws whatever the page shows after a vote. */
+let pageRender = () => {};
+function refresh(){ pageRender(); if (modalId) renderModal(); }
+
+/* ---------- Voting (works on every page) ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vote]'); if (!b) return;
+  const id = b.dataset.id, v = +b.dataset.vote, k = byId(id); if (!k) return;
+  const before = tier(k) + disputed(k);
+  if (demoOn()) {
+    const x = extra[id] = extra[id] || {agree:0, dispute:0};
+    v === 1 ? x.agree++ : x.dispute++;
+    if (v === 1) x.last = ymd(new Date());
+  } else {
+    myVotes[id] = myVotes[id] === v ? 0 : v;
+    saved.voteDays = saved.voteDays || {};
+    if (myVotes[id] === 1) saved.voteDays[id] = ymd(new Date());
+    if (!myVotes[id]) delete myVotes[id];
+  }
+  persist();
+  const after = tier(k) + disputed(k);
+  const log = $('log'), keep = log?.scrollTop;
+  refresh(); if (log) log.scrollTop = keep;
+  document.querySelector(`[data-vote="${v}"][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+  if (after !== before) toast(disputed(k) ? 'Now marked as disputed and hidden from answers.' : tier(k) === 'verified' ? 'Promoted to Community verified.' : 'Moved back to Unverified.');
+  else toast(v === 1 ? 'Thanks for confirming.' : 'Thanks, your dispute was counted.');
+});
+
+/* ---------- Links that cross pages ---------- */
+/* "Show route": the map lives on events-map.html, so other pages pass the destination along. */
+function goRoute(id){
+  if (typeof showRoute === 'function') { showRoute(id); return; }
+  try { sessionStorage.setItem(LS + '.goRoute', id); } catch(e){}
+  location.href = 'events-map.html#mapsec';
+}
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-route]');
+  if (r) { closePray(); goRoute(r.dataset.route); return; }
+  const g = e.target.closest('[data-go]');
+  if (g) {
+    const el = $(g.dataset.go);
+    if (el) el.scrollIntoView({behavior:smooth()});
+    else location.href = (g.dataset.page || 'index.html') + '#' + g.dataset.go;
+  }
+  if (e.target.closest('[data-pray]')) { $('pray').classList.add('open'); $('prayBtn').setAttribute('aria-expanded', 'true'); window.scrollTo({top:0, behavior:smooth()}); }
+});
+
+/* ---------- Campus walking graph (traced from the Sunway campus map; approximate) ---------- */
+const M_PER_UNIT = 0.45, WALK_M_PER_MIN = 75;
+const BUILDINGS = [
+  {id:'sunu',  name:'Sun-U Residence', sub:'SunGym', x:40, y:55, w:130, h:100, door:[170,108], link:'w1'},
+  {id:'lagoon',name:'Lagoon View', sub:'Condo, off campus', x:40, y:180, w:130, h:85, door:[170,225], link:'w2', off:true},
+  {id:'field', name:'Football field', sub:'FIFA-certified', x:290, y:50, w:190, h:165, door:[385,215], link:'n1', green:true},
+  {id:'courts',name:'Courts', x:500, y:50, w:150, h:150, door:[575,200], link:'n2', green:true},
+  {id:'univ',  name:'Sunway University', sub:'Library · Surau (Mezzanine) · Student Hub (B1)', x:290, y:262, w:390, h:90, door:[290,307], link:'w3', pray:true},
+  {id:'foyer', name:'University Foyer', sub:'Fresco cafeteria', x:380, y:362, w:170, h:48, door:[465,410], link:'s1'},
+  {id:'grad',  name:'Graduate Centre', sub:'Closed for renovation', x:40, y:420, w:150, h:100, door:[190,470], link:'w4'},
+  {id:'south', name:'Sunway College South', sub:'Madeleine Café · The Boulevard', x:290, y:440, w:390, h:85, door:[290,470], link:'w4'},
+  {id:'north', name:'Sunway College North', sub:'The Galley cafeteria', x:290, y:572, w:390, h:80, door:[290,612], link:'w6'},
+  {id:'siseast',name:'SIS East Building', x:40, y:575, w:130, h:80, door:[170,612], link:'w6'},
+  {id:'park',  name:'Car park', x:290, y:680, w:390, h:40, door:[475,680], link:'p1'},
+  {id:'sunuapt',name:'SUN-U Apartment', x:290, y:745, w:390, h:75, door:[290,782], link:'w8'},
+  {id:'sis',   name:'Sunway International School', sub:'Off limits to university students', x:20, y:700, w:160, h:150, door:[180,782], link:'w8'}
+];
+const ROOMS = { univ:{name:'Surau, Mezzanine level, Sunway University', kb:'o-prayer', note:'On campus'} };
+const OFFSITE = [
+  {name:'Masjid Al-Husna', note:'Near Sunway Pyramid, off campus', q:'Masjid Al-Husna Bandar Sunway'},
+  {name:'Masjid Al-Amin', note:'Bandar Sunway, off campus', q:'Masjid Al-Amin Bandar Sunway'}
+];
+/* walkway junctions: main north-south walkway (x 215), the east road (x 700) and four cross paths */
+const J = {w0:[215,40], w1:[215,108], w2:[215,225], n0:[215,238], w3:[215,307], w4:[215,470], s0:[215,428], m0:[215,548], w6:[215,612], p0:[215,666], w8:[215,782],
+           n1:[385,238], n3:[475,238], n2:[575,238], e1:[700,238], s1:[465,428], e2:[700,428], m1:[700,548], p1:[475,666], e3:[700,666]};
+const EDGES = [['w0','w1'],['w1','w2'],['w2','n0'],['n0','w3'],['w3','s0'],['s0','w4'],['w4','m0'],['m0','w6'],['w6','p0'],['p0','w8'],
+               ['n0','n1'],['n1','n3'],['n3','n2'],['n2','e1'],['s0','s1'],['s1','e2'],['m0','m1'],['p0','p1'],['p1','e3'],
+               ['e1','e2'],['e2','m1'],['m1','e3']];
+const GATES = ['e1','e2','m1','e3'];
+const NODES = {...J};
+for (const b of BUILDINGS) { NODES[b.id] = b.door; EDGES.push([b.id, b.link]); }
+const dist = (p, q) => Math.hypot(NODES[p][0] - NODES[q][0], NODES[p][1] - NODES[q][1]);
+const ADJ = {};
+for (const [p, q] of EDGES) { (ADJ[p] = ADJ[p] || []).push(q); (ADJ[q] = ADJ[q] || []).push(p); }
+const isB = id => BUILDINGS.some(b => b.id === id);
+function route(from, to){                      // Dijkstra on the walkway graph
+  const D = {[from]:0}, prev = {}, todo = new Set(Object.keys(NODES));
+  while (todo.size) {
+    let u = null; for (const n of todo) if (D[n] != null && (u == null || D[n] < D[u])) u = n;
+    if (u == null || u === to) break;
+    todo.delete(u);
+    for (const v of ADJ[u] || []) { if (isB(v) && v !== to) continue;   // never walk through a building
+      const nd = D[u] + dist(u, v); if (D[v] == null || nd < D[v]) { D[v] = nd; prev[v] = u; } }
+  }
+  const path = [to]; while (path[0] !== from && prev[path[0]]) path.unshift(prev[path[0]]);
+  const m = Math.round((D[to] || 0) * M_PER_UNIT);
+  return {path, m, min: Math.max(1, Math.round(m / WALK_M_PER_MIN))};
+}
+const NODES_LABEL = id => BUILDINGS.find(b => b.id === id)?.name || id;
+/* the saved "you are at" from the map page */
+function mapState(){
+  let s = {from:'north', to:'nearest'};
+  try { const mp = JSON.parse(localStorage.getItem(LS + '.map')); if (mp) { if (NODES[mp.from]) s.from = mp.from; s.to = mp.to === 'nearest' || NODES[mp.to] ? mp.to : 'nearest'; } } catch(e){}
+  return s;
+}
+const saveMap = (from, to) => { try { localStorage.setItem(LS + '.map', JSON.stringify({from, to})); } catch(e){} };
+const nearestPrayer = (from = mapState().from) => Object.keys(ROOMS).map(id => ({id, ...route(from, id)})).sort((a, b) => a.m - b.m)[0];
+
+/* ---------- Prayer times (calculated locally, no internet needed) ---------- */
+const CAMPUS = {lat:3.0670, lng:101.6040, tz:8};
+const PRAYERS = [{id:'fajr',name:'Fajr'},{id:'sunrise',name:'Sunrise',info:true},{id:'duhr',name:'Duhr'},{id:'asr',name:'Asr'},{id:'maghrib',name:'Maghrib'},{id:'isha',name:'Isha'}];
+function prayerTimes(y, m, d, {lat, lng, tz}){
+  const R = Math.PI / 180, sin = x => Math.sin(x*R), cos = x => Math.cos(x*R), tan = x => Math.tan(x*R);
+  const asin = x => Math.asin(x)/R, acos = x => Math.acos(x)/R, atan2 = (a, b) => Math.atan2(a, b)/R;
+  const fix = (a, b) => ((a % b) + b) % b;
+  if (m <= 2) { y--; m += 12; }
+  const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4);
+  const jd = Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + B - 1524.5 - lng/360;
+  const sun = t => { const D = jd + t - 2451545, g = fix(357.529 + 0.98560028*D, 360), q = fix(280.459 + 0.98564736*D, 360);
+    const L = fix(q + 1.915*sin(g) + 0.02*sin(2*g), 360), e = 23.439 - 0.00000036*D, ra = fix(atan2(cos(e)*sin(L), cos(L))/15, 24);
+    return {decl: asin(sin(e)*sin(L)), eqt: q/15 - ra}; };
+  const arc = (alt, t) => { const dc = sun(t).decl; return acos((sin(alt) - sin(dc)*sin(lat)) / (cos(dc)*cos(lat))) / 15; };
+  const asrAlt = t => Math.atan(1 / (1 + tan(Math.abs(lat - sun(t).decl)))) / R;   // Shafi'i: shadow = 1x object
+  const noon = fix(12 - sun(0.5).eqt, 24), base = tz - lng/15, ih = 1/60;          // 1 minute ihtiyat (safety margin)
+  const raw = {fajr: noon - arc(-18, 0.2) + ih, sunrise: noon - arc(-0.833, 0.25) - ih, duhr: noon + ih,
+               asr: noon + arc(asrAlt(0.6), 0.6) + ih, maghrib: noon + arc(-0.833, 0.75) + ih, isha: noon + arc(-18, 0.8) + ih};
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round((v + base) * 60)])); // minutes after midnight
+}
+/* campus clock (Malaysia time, whatever the viewer's own time zone) */
+const campusNow = () => { const d = new Date(Date.now() + CAMPUS.tz * 36e5); return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1, d:d.getUTCDate(), mins:d.getUTCHours()*60 + d.getUTCMinutes() + d.getUTCSeconds()/60}; };
+const todayTimes = () => { const n = campusNow(); return prayerTimes(n.y, n.m, n.d, CAMPUS); };
+const fmt = m => { const h = Math.floor(m/60) % 24, mm = String(Math.round(m % 60)).padStart(2, '0'); return (h % 12 || 12) + ':' + mm + (h < 12 ? ' AM' : ' PM'); };
+const countdown = m => { m = Math.max(0, Math.ceil(m)); const h = Math.floor(m/60); return (h ? h + ' h ' : '') + (m % 60) + ' min'; };
+function nextPrayer(){
+  const t = todayTimes(), now = campusNow().mins;
+  for (const p of PRAYERS) if (!p.info && t[p.id] > now) return {...p, at:t[p.id], mins:t[p.id] - now};
+  const n = new Date(Date.now() + CAMPUS.tz*36e5 + 864e5), tm = prayerTimes(n.getUTCFullYear(), n.getUTCMonth()+1, n.getUTCDate(), CAMPUS);
+  return {...PRAYERS[0], at:tm.fajr, mins:tm.fajr + 1440 - now, tomorrow:true};
+}
+function renderPrayer(){
+  const t = todayTimes(), now = campusNow().mins, nx = nextPrayer();
+  $('prayNext').innerHTML = `${nx.name} ${fmt(nx.at)} <small>in ${countdown(nx.mins)}</small>`;
+  $('times').innerHTML = PRAYERS.map(p => `<li class="${!nx.tomorrow && p.id === nx.id ? 'now' : t[p.id] <= now ? 'past' : ''}"><span>${p.name}</span><span>${fmt(t[p.id])}</span></li>`).join('');
+}
+
+/* ---------- Prayer reminders ---------- */
+const rOn = $('rOn'), rMin = $('rMin');
+let audio, fired = {};
+try { const r = JSON.parse(localStorage.getItem(LS + '.remind')) || {}; rOn.checked = !!r.on; if (r.min != null) rMin.value = r.min; fired = r.fired || {}; } catch(e){}
+const saveRemind = () => { try { localStorage.setItem(LS + '.remind', JSON.stringify({on:rOn.checked, min:rMin.value, fired})); } catch(e){} };
+function chime(){
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880].forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + i*0.35;
+      o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
+      o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + 0.65); });
+  } catch(e){}
+}
+function ping(p, mins){
+  const from = mapState().from, near = nearestPrayer(from), when = mins > 0.5 ? `in ${countdown(mins)}` : 'now';
+  const el = $('ping');
+  el.innerHTML = `<b>${p.name} is ${when === 'now' ? 'starting now' : when} · ${fmt(p.at)}</b>
+    <span>Nearest prayer space: ${esc(ROOMS[near.id].name)}, about ${near.min} min walk from ${esc(NODES_LABEL(from))}.</span>
+    <div class="votes"><button class="vote" type="button" data-route="nearest">Show route</button><button class="vote" type="button" id="pingX">Dismiss</button></div>`;
+  el.classList.add('on'); chime();
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 20000);
+  try { if (window.Notification?.permission === 'granted') new Notification(`${p.name} ${when === 'now' ? 'now' : when}`, {body:`Nearest: ${ROOMS[near.id].name}, ${near.min} min walk`}); } catch(e){}
+}
+$('ping').addEventListener('click', e => { if (e.target.id === 'pingX' || e.target.closest('[data-route]')) $('ping').classList.remove('on'); });
+rOn.addEventListener('change', async () => {
+  chime(); saveRemind();
+  if (rOn.checked) {
+    let note = 'Reminders on. You will get a banner and a chime while a CampusLoop page is open.';
+    try { if (window.Notification && Notification.permission === 'default') await Notification.requestPermission(); if (window.Notification?.permission === 'granted') note = 'Reminders on, including system notifications.'; } catch(e){}
+    $('rNote').textContent = note; toast('Prayer reminders on.');
+  } else $('rNote').textContent = 'Reminders are off.';
+});
+rMin.addEventListener('change', saveRemind);
+$('rTest').addEventListener('click', () => { const nx = nextPrayer(); ping(nx, nx.mins); });
+function checkReminders(){
+  renderPrayer();
+  if (!rOn.checked) return;
+  const n = campusNow(), t = todayTimes(), before = +rMin.value, key = n.y + '-' + n.m + '-' + n.d;
+  for (const p of PRAYERS) {
+    if (p.info) continue;
+    const left = t[p.id] - n.mins, id = key + p.id;
+    if (left <= before && left > -2 && !fired[id]) { fired = {[id]:1, ...Object.fromEntries(Object.entries(fired).filter(([k]) => k.startsWith(key)))}; saveRemind(); ping({...p, at:t[p.id]}, left); }
+  }
+}
+setInterval(checkReminders, 15000);
+
+/* Prayer pop-up: hover on desktop, tap on touch */
+const prayEl = $('pray'), prayBtn = $('prayBtn');
+function closePray(){ prayEl.classList.remove('open'); prayBtn.setAttribute('aria-expanded', 'false'); }
+prayBtn.addEventListener('click', () => { const o = prayEl.classList.toggle('open'); prayBtn.setAttribute('aria-expanded', o); });
+document.addEventListener('click', e => { if (!e.target.closest('#pray') && !e.target.closest('[data-pray]')) closePray(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && prayEl.classList.contains('open')) { closePray(); prayBtn.focus(); } });
+
+/* ---------- Light / dark mode ---------- */
+const themeBtn = $('theme');
+function paintTheme(){
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.innerHTML = dark
+    ? '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="#f29100"/><g stroke="#f29100" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></g></svg><span>Light</span>'
+    : '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7.5 7.5 0 1 0 16.8 15 6 6 0 0 1 13.5 3.2z" fill="#fff"/></svg><span>Dark</span>';
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+}
+themeBtn.addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(LS + '.theme', t); } catch(e){}
+  paintTheme();
+});
+paintTheme();
+
+/* ---------- Keep a page's chat or unsent drafts across reloads ---------- */
+/* fields: ids of inputs to keep; more(): any extra state. */
+function hotKeep(fields, more){
+  const snap = () => window.claude?.hot?.snapshot?.(() => ({draft: Object.fromEntries(fields.filter($).map(i => [i, $(i).type === 'checkbox' ? $(i).checked : $(i).value])), ...(more ? more() : {})}));
+  document.addEventListener('input', snap, true);
+  document.addEventListener('change', snap, true);
+  return {snap, restore(d){ if (d?.draft) for (const i of fields) if ($(i) && d.draft[i] != null) { if ($(i).type === 'checkbox') $(i).checked = !!d.draft[i]; else $(i).value = d.draft[i]; } }};
+}
+function boot(start){
+  const go = d => { start(d || {}); renderPrayer(); checkReminders(); };
+  window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data ?? {});
+}
