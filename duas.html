@@ -8,7 +8,7 @@
 <meta name="description" content="Duas and Sunnahs for student life, with Arabic, transliteration and sources.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("campusloop.v1.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,7 +16,18 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site" id="site-header"></header>
 <main id="main">
-<section class="pagehead"><div class="wrap"><h1>Duas &amp; Sunnahs</h1><p class="kicker">Coming in the next update: duas for salah, exams, daily life, travel and food.</p></div></section>
+<section class="pagehead"><div class="wrap">
+  <h1>Duas &amp; Sunnahs</h1>
+  <p class="kicker">Short, well-known duas for the student day, each with the Arabic, a transliteration, a translation and its source. Copy one to keep it handy.</p>
+  <p class="hint" style="margin-top:8px">Texts are from the Quran and the major hadith collections. Check with a teacher or a printed source if you are unsure; tell us if you spot a mistake.</p>
+</div></section>
+<section class="duas">
+  <div class="wrap">
+    <div class="chiprow" id="duaChips" role="group" aria-label="Filter by category"></div>
+    <p class="hint" id="duaCount" aria-live="polite"></p>
+    <div class="duagrid" id="duaGrid"></div>
+  </div>
+</section>
 </main>
 <footer id="site-footer"></footer>
 <script src="data.js"></script>
