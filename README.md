@@ -37,7 +37,7 @@ Every page shares the header (top nav on desktop, a slide-out drawer on phones a
   Popularity never overwrites an official answer. A verified report that contradicts it flags it and drops it to Medium confidence.
 - **Is this still true?** Every answer shows "Last confirmed X days ago · N votes". After `STALE_DAYS` (30) days with no confirmation it gets a **May be outdated** badge, and the buttons become "Still true" and "It changed".
 - **Prayer times:** calculated locally for Bandar Sunway with JAKIM-style angles, a reminder before each prayer (banner, chime and system notification), and a "nearest musolla" route.
-- **Campus map:** traced from the Sunway campus map. Routes follow walkways and never cut through buildings.
+- **Campus map:** traced from the campus sign map beside Admissions & Enquiries (north up): Gates 2 and 4, Jalan PJS 11/9 and 11/26, the canopy walk to Sunway Pyramid and Monash, the football field and its car parks. Routes follow the paths and never cut through buildings; distances are approximate.
 - **Lost & Found:** photos are resized on a canvas to 800 px and compressed to JPEG (quality 0.7) before they are saved. A full browser storage gets a friendly message and nothing is lost.
 - **Duas & Sunnahs:** see the accuracy note below.
 - **Student email verification (demo):** posting a report, an event or a Lost & Found item asks for an `@imail.sunway.edu.my` address first. This is **demo verification, not secure yet**. See below.

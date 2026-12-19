@@ -61,21 +61,40 @@ function renderMap(){
   const from = NODES[fromSel.value] ? fromSel.value : (fromSel.value = 'north');
   const to = toSel.value === 'nearest' ? nearestPrayer(from).id : (NODES[toSel.value] ? toSel.value : 'univ');
   const r = from === to ? {path:[from], m:0, min:0} : route(from, to);
-  const line = (p, q) => `<line class="walk" x1="${NODES[p][0]}" y1="${NODES[p][1]}" x2="${NODES[q][0]}" y2="${NODES[q][1]}"/>`;
+  const line = (p, q, c = 'walk') => `<line class="${c}" x1="${NODES[p][0]}" y1="${NODES[p][1]}" x2="${NODES[q][0]}" y2="${NODES[q][1]}"/>`;
+  const seg = (x1, y1, x2, y2, c = 'walk') => { const [a, b] = SP(x1, y1), [c2, d] = SP(x2, y2); return `<line class="${c}" x1="${a}" y1="${b}" x2="${c2}" y2="${d}"/>`; };
+  const box = ([x, y, w, h], cls, rx = 8) => { const [a, b] = SP(x, y); return `<rect class="${cls}" x="${a}" y="${b}" width="${Math.round(w * 1.3)}" height="${h}" rx="${rx}"/>`; };
+  const txt = (x, y, t, cls = 's', extra = '') => { const [a, b] = SP(x, y); return `<text class="${cls}" x="${a}" y="${b}"${extra}>${t}</text>`; };
+  const label = b => {
+    const L = b.label, lines = L ? L.lines : b.lines; if (!lines.length) return '';
+    const [px, py, pw, ph] = b.parts[0], [cx, cy] = L ? SP(L.x, L.y) : SP(...(b.lab || [px + pw / 2, py + ph / 2]));
+    const lh = b.small ? 15 : 20, y0 = cy - (lines.length - 1) * lh / 2 + (b.small ? 5 : 6);
+    return `<text class="${b.small ? 'bs' : 'bl'}" text-anchor="${L ? L.anchor : 'middle'}" x="${cx}" y="${y0}">${lines.map((t, i) => `<tspan x="${cx}" dy="${i ? lh : 0}">${esc(t)}</tspan>`).join('')}</text>`;
+  };
+  const isCanopy = (p, q) => CANOPY.includes(p) && CANOPY.includes(q);
+  const [nx, ny] = SP(800, 1150), scale = Math.round(50 / M_PER_UNIT);
   $('map').innerHTML = `
-    <path class="road" d="M0 13 H760"/><text x="250" y="18" class="s" style="fill:var(--ink)">Jalan Lagoon Selatan</text>
-    <path class="road" d="M744 0 V880"/><text x="738" y="330" class="s" style="fill:var(--ink)" transform="rotate(90 738 330)">Jalan PJS 11/15</text>
-    ${EDGES.map(([p, q]) => line(p, q)).join('')}
-    <rect class="closed" x="40" y="532" width="160" height="30" rx="6"/><text class="s" x="48" y="552" style="fill:var(--bad)">Closed for renovation</text>
-    <text class="s" x="132" y="300">Taxi stand</text>
-    ${GATES.map(g => `<text class="s" x="${J[g][0] + 6}" y="${J[g][1] - 8}">Gate</text>`).join('')}
-    ${BUILDINGS.map(b => `<g data-b="${b.id}"><rect class="b${b.green ? ' green' : ''}${b.pray ? ' pray' : ''}${b.id === from ? ' start' : ''}${b.id === to ? ' dest' : ''}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"><title>${esc(b.name)}</title></rect>
-      <text x="${b.x + 10}" y="${b.y + 24}">${esc(b.name)}</text>${b.sub ? `<text class="s" x="${b.x + 10}" y="${b.y + 42}">${esc(b.sub)}</text>` : ''}</g>`).join('')}
+    ${[[345,390,280,390],[345,663,280,663],[345,607,285,607],[345,835,290,835],[345,1125,300,1125],[345,1165,305,1172],[790,1128,840,1122],[790,1128,790,1095]].map(c => seg(...c)).join('')}
+    ${EDGES.filter(([p, q]) => J[p] && J[q] && !isCanopy(p, q)).map(([p, q]) => line(p, q)).join('')}
+    ${EDGES.filter(([p, q]) => isCanopy(p, q)).map(([p, q]) => line(p, q, 'canopy')).join('')}
+    ${seg(750,430,762,330,'canopy')}${seg(632,1165,660,1110,'canopy')}
+    ${txt(335,760,'Jalan PJS 11/9','s',' transform="rotate(-90 ' + SP(335,760).join(' ') + ')"')}
+    ${txt(400,1192,'Jalan PJS 11/26 (Lagoon Selatan)')}
+    ${Object.entries(GATES).map(([n, t]) => txt(JS[n][0] - 60, JS[n][1] - 12, t)).join('')}
+    ${txt(770,300,'↑ Canopy walk to')}${txt(770,316,'Sunway Pyramid')}
+    ${txt(645,1092,'↓ Canopy walk')}${txt(645,1108,'to Monash University')}
+    ${txt(642,925,'Entrance to Lagoon View Condo')}
+    ${txt(840,1062,'Entrance to','s',' text-anchor="end"')}${txt(840,1078,'Sun-U Residence','s',' text-anchor="end"')}
+    ${box([400,405,200,95],'b deco')}${box([625,418,37,72],'b deco')}
+    ${BUILDINGS.map(b => `<g data-b="${b.id}"><title>${esc(b.name)}${b.sub ? ' · ' + esc(b.sub) : ''}</title>${b.parts.map(pt => box(pt, `b${b.green ? ' green' : ''}${b.pk ? ' pk' : ''}${b.pray ? ' pray' : ''}${b.id === from ? ' start' : ''}${b.id === to ? ' dest' : ''}`, b.pk ? 15 : 8)).join('')}
+      ${b.green ? box([450,910,130,205],'pitch',2) : ''}${label(b)}</g>`).join('')}
+    ${[[590,1005],[390,1095]].map(([x, y]) => { const [a, b] = SP(x, y); return `<circle class="pkdot" cx="${a}" cy="${b}" r="12"/><text class="pkt" text-anchor="middle" x="${a}" y="${b + 5}">P</text>`; }).join('')}
     ${r.path.length > 1 ? `<polyline class="route" points="${r.path.map(n => NODES[n].join(',')).join(' ')}"/>` : ''}
     <circle cx="${NODES[from][0]}" cy="${NODES[from][1]}" r="11" fill="var(--blue)" stroke="#fff" stroke-width="4"/>
     <text x="${NODES[from][0] + 14}" y="${NODES[from][1] + 20}" style="fill:var(--blue);font-weight:700">You</text>
     <path d="M${NODES[to][0]} ${NODES[to][1]} l-11 -20 a12 12 0 1 1 22 0 z" fill="var(--sun)" stroke="#fff" stroke-width="2"/>
-    <line x1="30" y1="866" x2="141" y2="866" stroke="var(--mute)" stroke-width="2"/><text x="148" y="871" class="s">≈ 50 m</text>`;
+    <line x1="30" y1="985" x2="${30 + scale}" y2="985" stroke="var(--mute)" stroke-width="2"/><text x="${38 + scale}" y="990" class="s">≈ 50 m</text>
+    <path d="M${nx} ${ny - 18} l9 22 h-18 z" fill="var(--ink)"/><text class="bs" text-anchor="middle" x="${nx}" y="${ny - 24}">N</text>`;
   $('rsum').innerHTML = from === to ? '<span>You are already here.</span>'
     : `<b>${r.min} min walk</b><span>About ${r.m} m to ${esc(ROOMS[to]?.name || NODES_LABEL(to))}</span>`;
   $('dirs').innerHTML = from === to ? '' : directions(r.path).map(s => `<li>${s}</li>`).join('');
