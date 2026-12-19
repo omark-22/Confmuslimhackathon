@@ -337,3 +337,21 @@ fieldset.radios legend{font-size:14px;font-weight:600;padding:0 4px}
 .formerr{color:var(--bad);font-weight:600;font-size:14px;margin:0}
 .formerr:empty{display:none}
 input[type=file]{padding:8px}
+
+/* duas & sunnahs */
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chiprow .chip span{font-size:12px;color:var(--mute);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip[aria-pressed=true] span{color:#d5dbff}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#3a4a8f;border-color:#a9b8ff}
+.duagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:8px}
+.dua{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.dtags{display:flex;gap:6px;flex-wrap:wrap}
+.dcat{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.dcat.sun{color:var(--ink);border-color:var(--sun)}
+.dua .ar{font-family:Amiri,"Noto Naskh Arabic","Traditional Arabic",serif;font-size:clamp(24px,3vw,30px);line-height:1.9;text-align:right;color:var(--ink);margin:4px 0 0}
+.dua .tr{color:var(--mute);font-size:15px}
+.dua .en{font-size:15px}
+.dfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.dfoot .src{font-size:13px;color:var(--mute);font-weight:600}
+@media (max-width:420px){.duagrid{grid-template-columns:minmax(0,1fr)}}
