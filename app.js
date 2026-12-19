@@ -465,37 +465,48 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-pray]')) { $('pray').classList.add('open'); $('prayBtn').setAttribute('aria-expanded', 'true'); window.scrollTo({top:0, behavior:smooth()}); }
 });
 
-/* ---------- Campus walking graph (traced from the Sunway campus map; approximate) ---------- */
-const M_PER_UNIT = 0.45, WALK_M_PER_MIN = 75;
+/* ---------- Campus walking graph ----------
+   Traced from the campus sign map beside Admissions & Enquiries (north up). Positions are
+   written in the sign photo's own pixel coordinates and scaled by SP() into the SVG, so the
+   map can be re-checked against the photo. Distances are approximate. */
+const SP = (x, y) => [Math.round((x - 255) * 1.3), y - 215];
+const M_PER_UNIT = 0.6, WALK_M_PER_MIN = 75;
+/* parts: building outlines [x, y, w, h] in sign pixels; lines: label lines; door + link: where it joins the paths */
 const BUILDINGS = [
-  {id:'sunu',  name:'Sun-U Residence', sub:'SunGym', x:40, y:55, w:130, h:100, door:[170,108], link:'w1'},
-  {id:'lagoon',name:'Lagoon View', sub:'Condo, off campus', x:40, y:180, w:130, h:85, door:[170,225], link:'w2', off:true},
-  {id:'field', name:'Football field', sub:'FIFA-certified', x:290, y:50, w:190, h:165, door:[385,215], link:'n1', green:true},
-  {id:'courts',name:'Courts', x:500, y:50, w:150, h:150, door:[575,200], link:'n2', green:true},
-  {id:'univ',  name:'Sunway University', sub:'Library · Surau (Mezzanine) · Student Hub (B1)', x:290, y:262, w:390, h:90, door:[290,307], link:'w3', pray:true},
-  {id:'foyer', name:'University Foyer', sub:'Fresco cafeteria', x:380, y:362, w:170, h:48, door:[465,410], link:'s1'},
-  {id:'grad',  name:'Graduate Centre', sub:'Closed for renovation', x:40, y:420, w:150, h:100, door:[190,470], link:'w4'},
-  {id:'south', name:'Sunway College South', sub:'Madeleine Café · The Boulevard', x:290, y:440, w:390, h:85, door:[290,470], link:'w4'},
-  {id:'north', name:'Sunway College North', sub:'The Galley cafeteria', x:290, y:572, w:390, h:80, door:[290,612], link:'w6'},
-  {id:'siseast',name:'SIS East Building', x:40, y:575, w:130, h:80, door:[170,612], link:'w6'},
-  {id:'park',  name:'Car park', x:290, y:680, w:390, h:40, door:[475,680], link:'p1'},
-  {id:'sunuapt',name:'SUN-U Apartment', x:290, y:745, w:390, h:75, door:[290,782], link:'w8'},
-  {id:'sis',   name:'Sunway International School', sub:'Off limits to university students', x:20, y:700, w:160, h:150, door:[180,782], link:'w8'}
+  {id:'sunuapt', name:'SUN-U Apartment', parts:[[393,258,204,114]], lines:['SUN-U','Apartment'], door:[495,372], link:'g3'},
+  {id:'sisapt',  name:'SIS Apartment', parts:[[612,275,60,77]], lines:['SIS','Apt.'], small:true, door:[642,352], link:'g4'},
+  {id:'sis',     name:'Sunway International School', sub:'Off limits to university students', parts:[[694,258,56,112]], lines:['Sunway','Int\u2019l','School'], small:true, door:[722,370], link:'t2'},
+  {id:'lcb',     name:'Le Cordon Bleu Malaysia-Sunway', parts:[[362,528,36,30]], lines:[], label:{x:356, y:520, anchor:'end', lines:['Le Cordon Bleu','Malaysia-Sunway']}, small:true, door:[380,545], link:'l2'},
+  {id:'north',   name:'Sunway College', sub:'The Galley · Madeleine Café · The Boulevard', parts:[[400,500,130,125]], lines:['Sunway','College'], door:[505,625], link:'d1'},
+  {id:'admin',   name:'Admissions & Enquiries', parts:[[532,545,68,80]], lines:['Admissions','& Enquiries'], small:true, door:[560,625], link:'d1'},
+  {id:'grad',    name:'Graduate Centre', sub:'Closed for renovation', parts:[[627,560,63,42]], lines:['Graduate','Centre'], small:true, door:[658,560], link:'r1'},
+  {id:'univ',    name:'Sunway University', sub:'Library · Surau (Mezzanine) · Student Hub (B1) · Foyer', parts:[[410,680,35,145],[540,680,40,145],[445,760,95,62]], lines:['Sunway','University'], lab:[492,780], door:[492,680], link:'d1', pray:true},
+  {id:'field',   name:'Sun-U Football Field', parts:[[375,860,250,285]], lines:['Sun-U','Football','Field'], lab:[500,990], green:true, door:[470,860], link:'u2'},
+  {id:'park',    name:'Car park', sub:'By the football field', parts:[[516,850,40,30]], lines:['P'], pk:true, door:[536,850], link:'u4'},
+  {id:'sunu',    name:'SunGym', sub:'Sun-U Residence', parts:[[657,975,68,75]], lines:['SunGym'], small:true, door:[657,1010], link:'c1'}
 ];
 const ROOMS = { univ:{name:'Surau, Mezzanine level, Sunway University', kb:'o-prayer', note:'On campus'} };
 const OFFSITE = [
   {name:'Masjid Al-Husna', note:'Near Sunway Pyramid, off campus', q:'Masjid Al-Husna Bandar Sunway'},
   {name:'Masjid Al-Amin', note:'Bandar Sunway, off campus', q:'Masjid Al-Amin Bandar Sunway'}
 ];
-/* walkway junctions: main north-south walkway (x 215), the east road (x 700) and four cross paths */
-const J = {w0:[215,40], w1:[215,108], w2:[215,225], n0:[215,238], w3:[215,307], w4:[215,470], s0:[215,428], m0:[215,548], w6:[215,612], p0:[215,666], w8:[215,782],
-           n1:[385,238], n3:[475,238], n2:[575,238], e1:[700,238], s1:[465,428], e2:[700,428], m1:[700,548], p1:[475,666], e3:[700,666]};
-const EDGES = [['w0','w1'],['w1','w2'],['w2','n0'],['n0','w3'],['w3','s0'],['s0','w4'],['w4','m0'],['m0','w6'],['w6','p0'],['p0','w8'],
-               ['n0','n1'],['n1','n3'],['n3','n2'],['n2','e1'],['s0','s1'],['s1','e2'],['m0','m1'],['p0','p1'],['p1','e3'],
-               ['e1','e2'],['e2','m1'],['m1','e3']];
-const GATES = ['e1','e2','m1','e3'];
+/* path junctions, in sign pixels: Jalan PJS 11/9 on the west (x 345), the Gate 2 and Gate 4 roads,
+   the east ring road, and the covered canopy walk (x 632) from Monash up to Sunway Pyramid */
+const JS = {a1:[345,240], a2:[345,390], a3:[345,607], a4:[345,663], a5:[345,835], a6:[345,1125], a7:[345,1165],
+  t1:[690,240], t2:[690,390], g1:[380,390], g3:[495,390], g2:[605,390], g4:[642,390], e5:[735,390],
+  l2:[380,545], l3:[380,663], d1:[500,663], m1:[605,663], k1:[605,518], r1:[660,518], rb:[716,518],
+  u2:[470,835], u4:[536,835], rb2:[632,838], e1:[650,822], e2:[662,700], e3:[765,600], e3b:[765,518], e4:[765,450],
+  c0:[632,1165], c1:[632,1010], c2:[632,940], c4:[630,650], c5:[700,615], c6:[750,430], s1:[790,1128]};
+const J = Object.fromEntries(Object.entries(JS).map(([k, [x, y]]) => [k, SP(x, y)]));
+const EDGES = [['a1','a2'],['a2','a3'],['a3','a4'],['a4','a5'],['a5','a6'],['a6','a7'],['a1','t1'],['t1','t2'],
+  ['a2','g1'],['g1','g3'],['g3','g2'],['g2','g4'],['g4','t2'],['t2','e5'],['g1','l2'],['l2','l3'],['a4','l3'],['l3','d1'],['d1','m1'],
+  ['g2','k1'],['k1','m1'],['k1','r1'],['r1','rb'],['rb','e3b'],['m1','rb2'],['a5','u2'],['u2','u4'],['u4','rb2'],
+  ['rb2','e1'],['e1','e2'],['e2','e3'],['e3','e3b'],['e3b','e4'],['e4','e5'],
+  ['a7','c0'],['c0','c1'],['c1','c2'],['c2','rb2'],['rb2','c4'],['c4','m1'],['c4','c5'],['c5','c6'],['c6','e5'],['c0','s1']];
+const CANOPY = ['c0','c1','c2','rb2','c4','c5','c6'];
+const GATES = {a2:'Gate 2', a4:'Gate 4'};
 const NODES = {...J};
-for (const b of BUILDINGS) { NODES[b.id] = b.door; EDGES.push([b.id, b.link]); }
+for (const b of BUILDINGS) { NODES[b.id] = SP(...b.door); EDGES.push([b.id, b.link]); }
 const dist = (p, q) => Math.hypot(NODES[p][0] - NODES[q][0], NODES[p][1] - NODES[q][1]);
 const ADJ = {};
 for (const [p, q] of EDGES) { (ADJ[p] = ADJ[p] || []).push(q); (ADJ[q] = ADJ[q] || []).push(p); }
