@@ -1,8 +1,8 @@
-# CampusLoop
+# SunLoop
 
 A campus assistant for Sunway University that answers questions about facilities, locations, services and student life. What sets it apart: students add what they know from experience, and classmates confirm or dispute it, so the knowledge base stays current.
 
-Built for The Confident Muslim hackathon (Sunway University, 19 December 2026), Track 3: Bring Your Own Idea. CampusLoop is a student project, not an official Sunway service.
+Built for The Confident Muslim hackathon (Sunway University, 19 December 2026), Track 3: Bring Your Own Idea. SunLoop is an unofficial student project, not affiliated with Sunway University. (It was called CampusLoop until the rebrand.)
 
 ## How to run
 
@@ -42,9 +42,17 @@ Every page shares the header (top nav on desktop, a slide-out drawer on phones a
 - **Duas & Sunnahs:** see the accuracy note below.
 - **Student email verification (demo):** posting a report, an event or a Lost & Found item asks for an `@imail.sunway.edu.my` address first. This is **demo verification, not secure yet**. See below.
 - **Design:**
-  - Navy and tangerine with an amber, coral and teal accent family, all as CSS variables in both themes.
-  - An original loop-and-sun logo.
-  - Scroll reveals and short hover/press states; all motion is off under `prefers-reduced-motion`.
+  - Dark by default: near-black `#0B0C10`, surfaces `#1F2833`, body text `#C5C6C7`, a neon-aqua accent `#66FCF1` (`#45A29E` for hovers and borders) and one warm sun colour `#FFB547`. The light theme is the same palette on off-white with a deep-teal accent.
+  - The four trust-tier colours keep their meaning and stay distinct from the accent and the sun.
+  - Uppercase condensed headlines (Archivo at `font-stretch` 66–70%, weight 800); solid and outlined buttons with a soft glow; a faint dot texture and glows, all CSS.
+  - Header lockup: the Sunway University logo (`assets/sunway-logo.png`, unchanged) on a light pill, with the SunLoop wordmark. The favicon is `assets/favicon.svg`. The footer says it is an unofficial student project.
+  - Motion:
+    - A word-by-word headline reveal and a drifting hero glow.
+    - Scroll reveals and card lifts.
+    - A translucent header with a reading-progress line.
+    - Stats that count up.
+    - Nav underlines, a staggered drawer and a short page fade.
+    - Everything uses only transform and opacity, and all of it is off under `prefers-reduced-motion`.
   - Text contrast passes WCAG AA (axe-core) in light and dark mode.
 
 ## Files
@@ -56,7 +64,7 @@ data.js        topics, official answers, sample reports, events
 app.js         shared shell (header, drawer, footer), theme, saved state, trust rules,
                voting, cards, modal, walking graph, prayer times, demo verification, reveals
 home.js  reports.js  events-map.js  lostfound.js  duas.js   one script per page
-assets/        photos for the Lost & Found demo posts
+assets/        Lost & Found demo photos, sunway-logo.png (as supplied), favicon.svg
 ```
 
 ## Data and storage
@@ -67,14 +75,14 @@ Everything a user adds is saved in this browser only, under these localStorage k
 
 | Key | Holds |
 | --- | --- |
-| `campusloop.v1` | Reports, votes, demo votes, confirmations and events (schema 2). |
-| `campusloop.v1.lostfound` | Lost & Found posts, photos as data URLs. |
-| `campusloop.v1.remind` | Prayer reminder settings. |
-| `campusloop.v1.map` | Last start and destination on the map. |
-| `campusloop.v1.theme` | Light or dark. |
-| `campusloop.v1.verified` | The demo verification. |
+| `sunloop.v1` | Reports, votes, demo votes, confirmations and events (schema 2). |
+| `sunloop.v1.lostfound` | Lost & Found posts, photos as data URLs. |
+| `sunloop.v1.remind` | Prayer reminder settings. |
+| `sunloop.v1.map` | Last start and destination on the map. |
+| `sunloop.v1.theme` | Light or dark. |
+| `sunloop.v1.verified` | The demo verification. |
 
-Saves from before schema 2 (dates stored as `YYYY-MM-DD` and a `voteDays` map) are migrated once to `lastConfirmedAt` timestamps, so earlier reports, votes and events still load. A shared database is the next step.
+Before the rename the keys started `campusloop.v1`. The first page load copies each one to its `sunloop.v1` name, leaving the old keys in place, so nothing is lost. Saves from before schema 2 (dates stored as `YYYY-MM-DD` and a `voteDays` map) are migrated once to `lastConfirmedAt` timestamps, so earlier reports, votes and events still load. A shared database is the next step.
 
 ## Demo verification is not security
 

@@ -29,7 +29,7 @@ const isQuota = e => e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERR
 function saveLF(){
   try { localStorage.setItem(LF_KEY, JSON.stringify({posts:lfPosts})); return ''; }
   catch(e){ return isQuota(e)
-    ? 'This browser has run out of space for CampusLoop, so the post was not saved. Try a smaller photo, post without one, or remove one of your older posts.'
+    ? 'This browser has run out of space for SunLoop, so the post was not saved. Try a smaller photo, post without one, or remove one of your older posts.'
     : 'The post could not be saved in this browser (storage may be turned off).'; }
 }
 

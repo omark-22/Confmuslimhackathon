@@ -93,10 +93,10 @@ function renderStats(){
   const st = all().filter(k => k.src === 'student');
   const votes = all().reduce((a, k) => { const c = counts(k); return a + c.agree + c.dispute; }, 0);
   $('stats').innerHTML =
-    `<div><b>${all().filter(k => k.src === 'official').length}</b><span>official answers</span></div>
-     <div><b>${st.filter(k => tier(k) === 'verified').length}</b><span>community verified</span></div>
-     <div><b>${st.filter(k => tier(k) === 'unverified').length}</b><span>awaiting checks</span></div>
-     <div><b>${votes}</b><span>student votes</span></div>`;
+    [[all().filter(k => k.src === 'official').length, 'official answers'], [st.filter(k => tier(k) === 'verified').length, 'community verified'],
+     [st.filter(k => tier(k) === 'unverified').length, 'awaiting checks'], [votes, 'student votes']]
+      .map(([n, l]) => `<div><b data-count="${n}">${n}</b><span>${l}</span></div>`).join('');
+  countUp($('stats'));
 }
 
 $('trustBox').innerHTML = trustSummary();
