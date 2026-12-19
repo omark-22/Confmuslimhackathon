@@ -1,4 +1,4 @@
-/* CampusLoop shared code: page shell (header, drawer, footer), theme, saved state,
+/* SunLoop shared code: page shell (header, drawer, footer), theme, saved state,
    trust rules, voting, answer and event cards, the details modal, campus walking
    graph, and prayer times with reminders. Every page loads data.js, then this file,
    then its own page script. */
@@ -11,7 +11,9 @@ const smooth = () => reduceMotion() ? 'auto' : 'smooth';
 const PAGE = document.body.dataset.page || 'home';
 /* Student email domain for the demo verification (see verifyStudentEmail below) */
 const STUDENT_EMAIL_DOMAIN = "imail.sunway.edu.my";
-const LS = 'campusloop.v1';              // localStorage key prefix
+/* localStorage key prefix. Pages used campusloop.v1* before the SunLoop rename; the inline script in
+   each page's <head> copies those keys to sunloop.v1* once, before this file runs. */
+const LS = 'sunloop.v1';
 const VERIFY_KEY = LS + '.verified';
 let tt;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); }
@@ -24,27 +26,28 @@ const NAV = [
   {id:'lostfound', href:'lostfound.html', label:'Lost & Found'},
   {id:'duas', href:'duas.html', label:'Duas & Sunnahs'}
 ];
-/* CampusLoop mark: a loop (students checking each other's answers, round and round) around a sun
-   rising over a campus skyline. Original artwork, not based on any university crest or logo. */
+/* SunLoop mark (also the favicon): an aqua loop around a warm sun. Used inside the app, e.g. the chat header. */
 const MARK = (size = 32) => `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">
-  <circle cx="16" cy="16" r="15" fill="#1d2a5c"/>
-  <path d="M16 4.2A11.8 11.8 0 1 1 5.6 10.4" fill="none" stroke="#f29100" stroke-width="3" stroke-linecap="round"/>
-  <path d="M3.4 6.9l2.2 3.9 4.2-1.6" fill="none" stroke="#f29100" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M10.2 19.2a5.8 5.8 0 0 1 11.6 0z" fill="#ffd166"/>
-  <path d="M16 10.3v2.1M11.4 12.3l1.4 1.5M20.6 12.3l-1.4 1.5" stroke="#ffd166" stroke-width="1.7" stroke-linecap="round"/>
-  <path d="M8.2 23.4h3v-2.6h2.4v2.6h4.8v-3.6h2.4v3.6h3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="15" fill="#0B0C10"/>
+  <path d="M16 4.2A11.8 11.8 0 1 1 5.6 10.4" fill="none" stroke="#66FCF1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M3.4 6.9l2.2 3.9 4.2-1.6" fill="none" stroke="#66FCF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="17" r="5.6" fill="#FFB547"/>
+  <path d="M16 8.6v2M10.6 11.4l1.4 1.4M21.4 11.4l-1.4 1.4" stroke="#FFB547" stroke-width="1.8" stroke-linecap="round"/>
 </svg>`;
-const LOGO = MARK(34);
-const navLinks = () => NAV.map(n => `<a href="${n.href}"${n.id === PAGE ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
+/* Header lockup: the Sunway logo exactly as supplied (assets/sunway-logo.png, shown at its own
+   proportions on a light pill so it reads on the dark header) plus the SunLoop wordmark. */
+const WORDMARK = `<span class="wm"><span class="s">Sun</span><span class="l">Loop</span></span>`;
+const LOGO = `<span class="unipill"><img src="assets/sunway-logo.png" alt="Sunway University logo" width="36" height="36" decoding="async"></span>${WORDMARK}`;
+const navLinks = () => NAV.map((n, i) => `<a href="${n.href}" style="--i:${i}"${n.id === PAGE ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
 
 function buildShell(){
   const h = $('site-header');
   h.innerHTML = `<div class="wrap">
-    <a class="logo" href="index.html" aria-label="CampusLoop home">${LOGO}<span class="wm">Campus<b>Loop</b></span></a>
+    <a class="logo" href="index.html" aria-label="SunLoop home">${LOGO}</a>
     <nav class="topnav" aria-label="Main">${navLinks()}</nav>
     <div class="pray" id="pray">
       <button class="hbtn" id="prayBtn" type="button" aria-expanded="false" aria-controls="prayPop">
-        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7.5 7.5 0 1 0 16.8 15 6 6 0 0 1 13.5 3.2z" fill="#f29100"/></svg>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7.5 7.5 0 1 0 16.8 15 6 6 0 0 1 13.5 3.2z" fill="#FFB547"/></svg>
         <span id="prayNext">Prayer times</span>
       </button>
       <div class="pop" id="prayPop">
@@ -56,7 +59,7 @@ function buildShell(){
             <select id="rMin"><option value="0">At the time of prayer</option><option value="5">5 minutes before</option><option value="10" selected>10 minutes before</option><option value="15">15 minutes before</option></select>
           </label>
           <div class="votes"><button class="vote" type="button" id="rTest">Test it</button><button class="vote" type="button" data-route="nearest">Nearest musolla</button></div>
-          <p class="hint" id="rNote" style="margin-top:10px">Bandar Sunway, JAKIM-style angles. May differ from e-Solat by a minute or two. Reminders work while a CampusLoop page is open.</p>
+          <p class="hint" id="rNote" style="margin-top:10px">Bandar Sunway, JAKIM-style angles. May differ from e-Solat by a minute or two. Reminders work while a SunLoop page is open.</p>
         </div>
       </div>
     </div>
@@ -64,18 +67,20 @@ function buildShell(){
     <button class="hbtn menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>
     </button>
-  </div>`;
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>`;
   document.querySelectorAll('[data-mark]').forEach(el => { el.outerHTML = MARK(+el.dataset.mark || 26); });
   $('site-footer').innerHTML = `<div class="wrap">
-    <span class="logo">${MARK(34)}<span class="wm">Campus<b>Loop</b></span></span>
+    <span class="logo">${MARK(34)}${WORDMARK}</span>
     <p class="vstatus" id="vStatus"></p>
-    <p>Official answers come from Sunway's public pages, linked in each answer; check them before relying on hours. Student reports, Lost & Found posts and vote counts are demo samples. Everything you add is saved in this browser only; a shared database would make it visible to every student. CampusLoop is a student project, not an official Sunway service.</p>
+    <p>Official answers come from Sunway's public pages, linked in each answer; check them before relying on hours. Student reports, Lost & Found posts and vote counts are demo samples. Everything you add is saved in this browser only; a shared database would make it visible to every student.</p>
+    <p class="unofficial">Unofficial student project, not affiliated with Sunway University.</p>
   </div>`;
   document.body.insertAdjacentHTML('beforeend', `
     <div class="drawer" id="drawer" hidden>
       <div class="backdrop" data-close></div>
       <div class="dpanel" role="dialog" aria-modal="true" aria-label="Menu">
-        <div class="dtop"><b style="font:800 20px Archivo,sans-serif">CampusLoop</b><button class="x" type="button" data-close>Close</button></div>
+        <div class="dtop">${WORDMARK}<button class="x" type="button" data-close>Close</button></div>
         <nav aria-label="Main">${navLinks()}</nav>
       </div>
     </div>
@@ -582,7 +587,7 @@ $('ping').addEventListener('click', e => { if (e.target.id === 'pingX' || e.targ
 rOn.addEventListener('change', async () => {
   chime(); saveRemind();
   if (rOn.checked) {
-    let note = 'Reminders on. You will get a banner and a chime while a CampusLoop page is open.';
+    let note = 'Reminders on. You will get a banner and a chime while a SunLoop page is open.';
     try { if (window.Notification && Notification.permission === 'default') await Notification.requestPermission(); if (window.Notification?.permission === 'granted') note = 'Reminders on, including system notifications.'; } catch(e){}
     $('rNote').textContent = note; toast('Prayer reminders on.');
   } else $('rNote').textContent = 'Reminders are off.';
@@ -613,7 +618,7 @@ const themeBtn = $('theme');
 function paintTheme(){
   const dark = document.documentElement.dataset.theme === 'dark';
   themeBtn.innerHTML = dark
-    ? '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="#f29100"/><g stroke="#f29100" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></g></svg><span>Light</span>'
+    ? '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="#FFB547"/><g stroke="#FFB547" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></g></svg><span>Light</span>'
     : '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7.5 7.5 0 1 0 16.8 15 6 6 0 0 1 13.5 3.2z" fill="#fff"/></svg><span>Dark</span>';
   themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
 }
@@ -633,8 +638,71 @@ function hotKeep(fields, more){
   document.addEventListener('change', snap, true);
   return {snap, restore(d){ if (d?.draft) for (const i of fields) if ($(i) && d.draft[i] != null) { if ($(i).type === 'checkbox') $(i).checked = !!d.draft[i]; else $(i).value = d.draft[i]; } }};
 }
+/* ---------- Header: translucent on scroll, with a reading-progress line ---------- */
+{
+  const hd = $('site-header'), bar = $('progress');
+  let ticking = false;
+  const paint = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    hd.classList.toggle('scrolled', scrollY > 8);
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, {passive:true});
+  addEventListener('resize', paint);
+  paint();
+}
+
+/* ---------- Headline: word-by-word reveal on load ---------- */
+function splitWords(el){
+  if (!el || el.dataset.split) return;
+  el.dataset.split = '1';
+  let i = 0;
+  const wrap = node => {
+    for (const n of [...node.childNodes]) {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(w => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.append(w); return; }
+          const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = w; frag.append(s);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) wrap(n);
+    }
+  };
+  wrap(el);
+  el.setAttribute('aria-label', el.textContent);
+}
+
+/* ---------- Numbers count up once, when first scrolled into view ---------- */
+function countUp(box){
+  if (!box || box.dataset.counted) return;
+  if (!('IntersectionObserver' in window) || reduceMotion()) { box.dataset.counted = '1'; return; }
+  const ob = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    ob.disconnect(); box.dataset.counted = '1';
+    const els = [...box.querySelectorAll('[data-count]')], t0 = performance.now(), dur = 900;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      els.forEach(el => { if (el.isConnected) el.textContent = Math.round(+el.dataset.count * e); });
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, {threshold:.4});
+  ob.observe(box);
+}
+
+/* Buttons that jump to a field (e.g. "Ask a question") */
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-focus]'); if (!f || !$(f.dataset.focus)) return;
+  e.preventDefault(); const el = $(f.dataset.focus);
+  el.scrollIntoView({behavior:smooth(), block:'center'}); setTimeout(() => el.focus({preventScroll:true}), reduceMotion() ? 0 : 350);
+});
+
 function boot(start){
   const go = d => {
+    splitWords(document.querySelector('[data-words]'));
     start(d || {}); renderPrayer(); checkReminders();
     revealPage();
     ['cards', 'lfGrid', 'duaGrid', 'evList'].forEach(id => stagger($(id)));

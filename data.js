@@ -1,4 +1,4 @@
-/* CampusLoop shared data: topics, official answers, sample student reports and society events. Loaded on every page before app.js. */
+/* SunLoop shared data: topics, official answers, sample student reports and society events. Loaded on every page before app.js. */
 const TOPICS = {
   printing:'Printing', study:'Study spaces', food:'Food & dining', prayer:'Prayer rooms',
   parking:'Parking & transport', sports:'Sports & gym', wifi:'Wi-Fi & IT',
