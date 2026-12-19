@@ -470,3 +470,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent-deep)}
 @media (max-width:600px){.wm{font-size:21px}h1.one{font-size:clamp(40px,13vw,60px)}.hero{padding:44px 0 40px}}
 @media (max-width:400px){header .wm{display:none}}
 @media (prefers-reduced-motion:reduce){.hero::before,.hero::after{animation:none}h1.one .w,.hero .lead,.cta{opacity:1;transform:none}header,header.scrolled{transition:none}}
+
+/* SunLoop Orbit mark: the header, footer and drawer are always dark, so the orbit stays aqua there in both themes. */
+header .mark,footer .mark,.dpanel .mark{--accent:#66fcf1}
