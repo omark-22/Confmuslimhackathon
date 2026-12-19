@@ -10,8 +10,8 @@ function boardRows(){
   return all().filter(k => k.src === 'student')
     .filter(k => !tp || k.topic === tp)
     .filter(k => !s || (k.claim + ' ' + k.place + ' ' + TOPICS[k.topic]).toLowerCase().includes(s))
-    .filter(k => tierF === 'all' || (tierF === 'disputed' ? disputed(k) : tierF === 'unverified' ? tier(k) === 'unverified' && !disputed(k) : tier(k) === tierF))
-    .sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || String(counts(b).last).localeCompare(String(counts(a).last)) || counts(b).agree - counts(a).agree);
+    .filter(k => tierF === 'all' || (tierF === 'stale' ? isStale(k) : tierF === 'disputed' ? disputed(k) : tierF === 'unverified' ? tier(k) === 'unverified' && !disputed(k) : tier(k) === tierF))
+    .sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || (counts(b).lastConfirmedAt || 0) - (counts(a).lastConfirmedAt || 0) || counts(b).agree - counts(a).agree);
 }
 function renderBoard(){
   const rows = boardRows();
@@ -22,7 +22,7 @@ function renderBoard(){
       <p>${esc(k.claim)}</p>
       <div class="where">${esc(k.place || 'Location not given')}</div>
       <div class="bar" title="${pct}% agree"><i style="width:${pct}%"></i></div>
-      <div class="meta">${n ? pct + '% of ' + n + ' agree' : 'No votes yet'} · Last verified ${ago(c.last).toLowerCase()} · ${esc(k.by || 'Anonymous student')}</div>
+      <div class="meta">${n ? pct + '% agree' : 'No votes yet'} · ${confirmedLine(k)} · ${esc(k.by || 'Anonymous student')}</div>
       ${voteRow(k)}
     </article>`;
   }).join('') : '<p class="empty">No reports match. Try another filter, or add one.</p>';
@@ -52,7 +52,7 @@ function submitReport(form){
     id: 'u-' + Date.now(), src:'student', topic, claim, mine:true,
     place: $('fPlace').value.trim(),
     by: $('fName').value.trim() || 'Anonymous student',
-    agree:0, dispute:0, last:ymd(new Date()),
+    agree:0, dispute:0, lastConfirmedAt:Date.now(),
     conflict: $('fConflict').checked && off ? off.id : undefined
   });
   if (!persist()) { added.shift(); return; }
@@ -78,9 +78,10 @@ function takePrefill(){
 
 /* Markdown export of the full board */
 addEventListener('claude:export', e => e.detail?.setRows?.('#cards', all().filter(k => k.src === 'student').map(k => {
-  const c = counts(k); return {Status: LABEL[tier(k)] + (disputed(k) ? ' (disputed)' : ''), Topic: TOPICS[k.topic], Claim: k.claim, Location: k.place, Agree: c.agree, Dispute: c.dispute, 'Last verified': c.last, By: k.by};
+  const c = counts(k); return {Status: LABEL[tier(k)] + (disputed(k) ? ' (disputed)' : ''), Topic: TOPICS[k.topic], Claim: k.claim, Location: k.place, Agree: c.agree, Dispute: c.dispute, 'Last confirmed': c.lastConfirmedAt ? new Date(c.lastConfirmedAt).toISOString().slice(0, 10) : '', 'May be outdated': isStale(k) ? 'Yes' : '', By: k.by};
 })));
 
+$('trustBox').innerHTML = trustSummary();
 pageRender = renderBoard;
 const hot = hotKeep(['fTopic', 'fPlace', 'fClaim', 'fName', 'fConflict']);
 boot(d => {

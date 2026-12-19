@@ -61,7 +61,7 @@ header.site{min-height:64px}
 h1.one{font-size:clamp(24px,3.2vw,36px);text-align:center;max-width:24em;margin:0 auto 22px}
 .hero .lead{font-size:18px;color:var(--mute);margin-top:16px;max-width:34em}
 .legend{padding:26px 0 10px}
-.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:900px;margin:0 auto}
 .tier{display:flex;flex-direction:column;gap:2px;padding:0 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .ln{display:block;height:6px;border-radius:0 0 8px 8px;margin:0 -16px 10px;background:var(--c)}
 .official{--c:var(--off)}.verified{--c:var(--ver)}.unverified{--c:var(--unv)}.disputed{--c:var(--bad)}
@@ -235,7 +235,7 @@ details.addev summary{cursor:pointer;font-weight:700;color:var(--blue);padding:1
 .bar i{display:block;height:100%;background:var(--ver)}
 .meta{font-size:13px;color:var(--mute)}
 .empty{color:var(--mute);padding:20px 0}
-aside.form{position:sticky;top:84px}
+aside.form{position:static}
 form{display:grid;gap:12px;margin-top:12px}
 label{font-size:14px;font-weight:600;display:grid;gap:5px}
 label.row{display:flex;gap:10px;align-items:flex-start;font-weight:500}
@@ -283,9 +283,10 @@ main{animation:pagein .22s ease-out both}
   .hero .wrap,.board,.cols{grid-template-columns:minmax(0,1fr)}
   aside.form{position:static}
   .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiers{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:600px){
-  .flow,.rule,.f2,.tiers{grid-template-columns:minmax(0,1fr)}
+  .flow,.rule,.f2{grid-template-columns:minmax(0,1fr)}
   .mini{flex-basis:170px}
   .chat{height:78vh}
   section{padding:54px 0}
@@ -295,3 +296,22 @@ main{animation:pagein .22s ease-out both}
 }
 .skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--sun);color:#1a2140;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}
 .skip:focus{top:10px}
+
+/* trust summary and "How it works" */
+.trustbox{max-width:900px;margin:0 auto}
+.tier b{font-size:15px}
+.tier span{font-size:14px}
+details.how{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+details.how summary{cursor:pointer;font-weight:700;color:var(--blue);padding:12px 0;min-height:44px;list-style-position:inside}
+details.how[open]{padding-bottom:16px}
+ol.flow{list-style:none;padding:0;margin:4px 0 0;counter-reset:st}
+ol.flow .step{counter-increment:st}
+ol.flow .step b::before{content:counter(st) ". "}
+.form .trustbox{margin-bottom:22px}
+.form .tiers,.form ol.flow,.form .rule{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.form ol.flow,.form .rule{grid-template-columns:minmax(0,1fr)}
+.form .tier{padding:0 12px 10px}.form .tier .ln{margin:0 -12px 8px}
+/* "Is this still true?" */
+.badge.stale{background:transparent;color:var(--ink);border:1px solid var(--unv);box-shadow:inset 3px 0 0 var(--unv)}
+.recheck{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px;border:1px dashed var(--unv);background:color-mix(in srgb,var(--unv) 10%,var(--card))}
+.mini small.old{margin-top:auto;font-weight:700;color:var(--ink);border-top:1px dashed var(--line);padding-top:6px}
