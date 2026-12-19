@@ -4,223 +4,261 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CampusLoop</title>
-<meta name="claude:search" content="CampusLoop is a campus assistant chat that answers questions about university facilities, services and student life, and labels every answer as Official, Community verified or Unverified. Students submit what they know from experience and confirm or dispute each other's reports, so the knowledge base stays current. Black-and-white signage-style page with a chat panel, trust badges, confidence levels and a board of student reports with vote buttons. It also shows today's Muslim prayer times, pings a reminder before each prayer, and draws walking directions on a 2D campus map to the nearest musolla, surau or masjid. Like a campus FAQ chatbot crossed with a crowd-verified wiki.">
+<meta name="claude:search" content="CampusLoop is a campus assistant chat that answers questions about university facilities, services and student life, and labels every answer as Official, Community verified or Unverified. Students submit what they know from experience and confirm or dispute each other's reports, so the knowledge base stays current. Navy and orange page with light and dark modes, a chat panel, trust badges, confidence levels, a calendar of society events with time, place and price, and a board of student reports with vote buttons. A prayer-times pop-up in the header can notify before each prayer, and a 2D map draws walking directions on a 2D campus map to the nearest musolla, surau or masjid. Like a campus FAQ chatbot crossed with a crowd-verified wiki.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("campusloop.v1.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
 :root{
-  color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0e0e0e);
-  --ink:light-dark(#111111,#f1f1ef);
-  --mute:light-dark(#5c5c5c,#a5a5a2);
-  --line:light-dark(#d6d6d3,#333331);
-  --soft:light-dark(#f3f3f1,#181817);
-  --card:light-dark(#ffffff,#151514);
-  --blue:var(--ink);
-  --band:#111111;
-  --coral:light-dark(#e4002b,#ff4d63);
-  --off:var(--ink);
-  --ver:light-dark(#007a5e,#35c99f);
-  --unv:#f2c200;
-  --bad:light-dark(#e4002b,#ff4d63);
+  color-scheme:light;
+  --bg:#ffffff; --soft:#f3f5fa; --card:#ffffff; --ink:#1a2140; --mute:#5b6383; --line:#dde2ee;
+  --navy:#233369; --deep:#003572; --sun:#f29100; --sunink:#1a2140;
+  --blue:#233369; --band:#233369; --coral:#f29100;
+  --off:#233369; --ver:#0b7a64; --unv:#f2b705; --bad:#d23048;
+  --shadow:0 10px 30px rgba(20,30,80,.10);
 }
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#1c2440; --soft:#222b4b; --card:#262f52; --ink:#eef1f8; --mute:#aab2cc; --line:#3a4570;
+  --blue:#a9b8ff; --band:#18204a; --off:#a9b8ff; --ver:#3fcfa9; --unv:#f7c948; --bad:#ff7088;
+  --shadow:0 10px 30px rgba(0,0,0,.25);
+}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:112%;line-height:1.05;margin:0;letter-spacing:-.01em}
-h1{font-size:clamp(36px,5.4vw,58px);font-weight:800}
-h2{font-size:clamp(28px,3.8vw,42px);font-weight:800;border-top:6px solid var(--ink);padding-top:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;transition:background .2s,color .2s}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:108%;line-height:1.06;margin:0}
+h1{font-size:clamp(36px,5.2vw,56px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
 h3{font-size:18px;font-weight:700;line-height:1.25}
 p{margin:0}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 
 /* header */
-header{position:sticky;top:0;z-index:10;background:var(--band);color:#fff}
-header .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
-.logo{font:800 21px Archivo,sans-serif;font-stretch:112%;text-decoration:none;display:flex;align-items:center;gap:8px}
-.logo svg{flex:none}
-nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-nav a{text-decoration:none;padding:10px 12px;border-radius:2px;font-weight:500;opacity:.9}
-nav a:hover{background:rgba(255,255,255,.14);opacity:1}
+header{position:sticky;top:0;z-index:40;background:var(--band);color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.logo{font:800 21px Archivo,sans-serif;font-stretch:108%;text-decoration:none;display:flex;align-items:center;gap:8px;flex:none}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.12)}
+.hbtn{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.16)}
+.hbtn small{font-weight:400;opacity:.8}
+#theme{padding:8px 12px}
+.pray{position:relative}
+.pop{display:none;position:absolute;right:0;top:100%;padding-top:10px;width:min(330px,92vw);z-index:50}
+.pray:hover .pop,.pray:focus-within .pop,.pray.open .pop{display:block}
+.pop-in{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+.pop-in h3{font-size:16px}
+.times{list-style:none;padding:0;margin:10px 0 0}
+.times li{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line)}
+.times li span:last-child{font-variant-numeric:tabular-nums}
+.times li.now{color:var(--deep);font-weight:800}
+:root[data-theme=dark] .times li.now{color:var(--sun)}
+.times li.past{color:var(--mute)}
+.pop .row{margin-top:12px}
+.pop select{width:100%;margin-top:6px}
 
 /* hero */
-.hero{background:var(--bg);color:var(--ink);padding:44px 0 64px;border-bottom:1px solid var(--line)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+.hero{padding:44px 0 64px;background:linear-gradient(var(--soft),var(--soft)) top/100% 62% no-repeat}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:start}
 .hero .lead{font-size:18px;color:var(--mute);margin-top:16px;max-width:34em}
-.tiers{display:grid;margin-top:30px;border-bottom:1px solid var(--line)}
-.tier{display:flex;gap:14px;align-items:flex-start;border-top:1px solid var(--line);padding:14px 0}
+.tiers{display:grid;margin-top:28px;gap:10px}
+.tier{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .tier b{display:block}
 .tier span{font-size:15px;color:var(--mute)}
-.dot{flex:none;width:18px;height:18px;margin-top:4px;background:var(--c)}
-.stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
-.stats b{font:800 40px Archivo,sans-serif;font-stretch:112%;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.dot{flex:none;width:14px;height:14px;margin-top:5px;border-radius:50%;background:var(--c)}
+.stats{display:flex;gap:28px;margin-top:24px;flex-wrap:wrap}
+.stats b{font:800 36px Archivo,sans-serif;font-stretch:108%;display:block;line-height:1;color:var(--deep);font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .stats b{color:var(--sun)}
 .stats span{font-size:14px;color:var(--mute)}
 
 /* chat */
-.chat{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:4px;display:flex;flex-direction:column;height:min(680px,82vh);overflow:hidden}
-.chat-top{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--band);color:#fff}
-.chat-top b{font-family:Archivo,sans-serif}
-.chat-top small{color:#bdbdb9;margin-left:auto;font-size:13px}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:min(680px,82vh);overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--navy);color:#fff}
+.chat-top small{opacity:.75;margin-left:auto;font-size:13px}
 .log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
 .msg{max-width:92%}
-.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:4px}
+.msg.me{align-self:flex-end;background:var(--navy);color:#fff;padding:10px 14px;border-radius:14px 14px 4px 14px}
+:root[data-theme=dark] .msg.me{background:#3a4a8f}
 .msg.bot{align-self:flex-start;width:100%}
-.bubble{background:var(--soft);border-radius:4px;padding:12px 14px}
+.bubble{background:var(--soft);border-radius:4px 14px 14px 14px;padding:12px 14px}
 .typing{display:inline-flex;gap:4px;padding:14px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,100%{opacity:.3}50%{opacity:1}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:0 18px 12px;scrollbar-width:thin}
-.chip{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:8px 13px;font-size:14px;min-height:40px;flex:none}
-.chip:hover{background:var(--ink);color:var(--bg)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;flex:none}
+.chip:hover{border-color:var(--navy);color:var(--blue)}
 .ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.ask input{flex:1;border:2px solid var(--ink);background:var(--bg);border-radius:2px;padding:12px 14px;font-size:16px;min-height:46px}
-.btn{border:0;border-radius:2px;padding:12px 18px;font-weight:600;background:var(--coral);color:#fff;min-height:46px}
-.btn:hover{filter:brightness(1.06)}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.ask input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px;min-height:46px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--sun);color:var(--sunink);min-height:46px}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
 
-/* answer card */
-.ans{background:var(--card);border:1px solid var(--line);border-left-width:6px;border-radius:2px;padding:14px;margin-top:10px}
-.ans.primary{border-left-width:10px}
-.ans.official{border-color:var(--off)}
-.ans.verified{border-color:var(--ver)}
-.ans.unverified{border-color:var(--unv)}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:2px;color:var(--bg);white-space:nowrap}
+/* answers + badges */
+.ans{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px 12px 12px 6px;padding:14px;margin-top:10px}
+.ans.official{border-left-color:var(--off)}
+.ans.verified{border-left-color:var(--ver)}
+.ans.unverified{border-left-color:var(--unv)}
+.ans.primary{box-shadow:var(--shadow)}
+.badge{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff;white-space:nowrap}
 .badge.official{background:var(--off)}
 .badge.verified{background:var(--ver)}
-.badge.unverified{background:var(--unv);color:#111}
+.badge.unverified{background:var(--unv);color:#1a2140}
 .badge.disputed{background:var(--bad)}
-.badge.conflict{background:transparent;color:var(--ink);border:1px dashed var(--ink)}
-.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:10px;font-size:15px}
+.badge.conflict{background:transparent;color:var(--ink);border:1px dashed var(--mute)}
+:root[data-theme=dark] .badge.official,:root[data-theme=dark] .badge.verified,:root[data-theme=dark] .badge.disputed{color:#151b33}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0 0;font-size:15px}
 .facts dt{color:var(--mute)}
 .facts dd{margin:0}
 .facts dd.claim{font-weight:600}
 .conf{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .meter{display:inline-flex;gap:3px}
-.meter i{width:16px;height:8px;border-radius:0;background:var(--line)}
+.meter i{width:14px;height:7px;border-radius:4px;background:var(--line)}
 .meter.High i{background:var(--ver)}
 .meter.Medium i:nth-child(-n+2){background:var(--unv)}
 .meter.Low i:first-child{background:var(--bad)}
-.warn{margin-top:10px;font-size:14px;padding:8px 10px;border-left:4px solid var(--unv);background:light-dark(#fff8d6,#262000);color:var(--ink)}
+.warn{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--unv) 16%,var(--card))}
 .votes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
-.vote{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px}
+.vote{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px}
+.vote:hover{border-color:var(--navy)}
 .vote.up[aria-pressed=true]{background:var(--ver);border-color:var(--ver);color:#fff}
 .vote.down[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
-.vote:disabled{opacity:.5;cursor:not-allowed}
 .votes small{color:var(--mute);font-size:13px}
 .sub{font-size:14px;color:var(--mute);margin-top:12px;font-weight:600}
 .link{background:none;border:0;color:var(--blue);font-weight:600;padding:8px 0;text-decoration:underline;min-height:40px}
 
-/* trust flow */
-section{padding:72px 0}
-.kicker{color:var(--mute);font-size:17px;margin-top:12px;max-width:44em}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
-.step{border-top:10px solid var(--c);padding-top:14px}
-.step b{font:800 20px Archivo,sans-serif;font-stretch:112%;display:block;margin-bottom:6px}
+/* sections */
+section{padding:76px 0}
+section.alt{background:var(--soft)}
+.kicker{color:var(--mute);font-size:17px;margin-top:12px;max-width:46em}
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;margin-top:30px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+
+/* calendar */
+.calhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.calhead h3{font-size:22px;margin-right:auto}
+.nav-b{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;min-height:44px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.day{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:78px;padding:5px;text-align:left;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.day.out{visibility:hidden}
+.day.today{border-color:var(--sun);border-width:2px}
+.day.sel{background:color-mix(in srgb,var(--navy) 10%,var(--card));border-color:var(--navy)}
+.day b{font-weight:600}
+.day i{font-style:normal;display:block;background:var(--navy);color:#fff;border-radius:4px;padding:1px 5px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme=dark] .day i{background:#3a4a8f}
+.day i.u{background:var(--unv);color:#1a2140}
+.evs{display:grid;gap:12px}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ev .date{background:var(--navy);color:#fff;border-radius:10px;text-align:center;padding:8px 4px;align-self:start}
+.ev .date b{display:block;font:800 24px Archivo,sans-serif;line-height:1}
+.ev .date span{font-size:12px;text-transform:uppercase}
+.ev.past{opacity:.72}
+.ev h3{font-size:17px;margin:6px 0 2px}
+.ev .org{font-size:14px;color:var(--mute)}
+.ev .facts{font-size:14px}
+.ev .na{color:var(--mute);font-style:italic}
+.ev a.src{font-size:13px;color:var(--blue);word-break:break-word}
+details.addev{margin-top:14px}
+details.addev summary{cursor:pointer;font-weight:700;color:var(--blue);padding:10px 0;min-height:44px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+
+/* map */
+.mctl{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mctl label{flex:1 1 200px}
+.mwrap{overflow-x:auto;border-radius:14px}
+.map{min-width:620px;width:100%;height:auto;display:block;background:#e4eedf;touch-action:manipulation}
+:root[data-theme=dark] .map{background:#26354a}
+.map .b{fill:#fff;stroke:#b6bdd0;stroke-width:2;cursor:pointer}
+:root[data-theme=dark] .map .b{fill:#2f3a62;stroke:#56628f}
+.map .b:hover{stroke:var(--navy)}
+.map .b.start{stroke:var(--blue);stroke-width:4}
+.map .b.pray{stroke:var(--blue);stroke-width:2.5;stroke-dasharray:6 4}
+.map .b.dest{stroke:var(--sun);stroke-width:5;stroke-dasharray:none}
+.map text{font:600 18px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
+.map text.s{font-size:14px;font-weight:500;fill:var(--mute)}
+.map .walk{stroke:#fbfbf7;stroke-width:16;stroke-linecap:round;fill:none}
+:root[data-theme=dark] .map .walk{stroke:#44507a}
+.map .road{stroke:#c3c8d3;stroke-width:26;fill:none}
+:root[data-theme=dark] .map .road{stroke:#3a4466}
+.map .route{stroke:var(--sun);stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 10;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.dirs{margin:14px 0 0;padding-left:22px}
+.dirs li{padding:4px 0}
+.rsum{display:flex;gap:16px;flex-wrap:wrap;align-items:baseline;margin-top:14px}
+.rsum b{font:800 28px Archivo,sans-serif;font-stretch:108%}
+.plist{display:grid;gap:8px;margin-top:12px}
+.pitem{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex-wrap:wrap;background:var(--card)}
+.pitem.on{border-color:var(--sun);box-shadow:inset 4px 0 0 var(--sun)}
+.pitem small{color:var(--mute);display:block;font-size:13px}
+
+/* trust */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:32px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step em{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;margin-bottom:10px}
+.step b{font:700 19px Archivo,sans-serif;display:block;margin-bottom:6px}
 .step p{color:var(--mute);font-size:15px}
-.rule{margin-top:36px;background:var(--soft);border-radius:0;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.rule h3{margin-bottom:6px}
-.rule p{color:var(--mute);font-size:15px}
+.rule{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.rule p{color:var(--mute);font-size:15px;margin-top:6px}
 
 /* board */
-#board{background:var(--soft)}
-.board{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;margin-top:32px;align-items:start}
+.board{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;margin-top:30px;align-items:start}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.filters input,.filters select,form input,form select,form textarea{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:10px 12px;font-size:16px;min-height:44px}
 .filters input{flex:1 1 200px}
-.seg{display:flex;border:1px solid var(--ink);border-radius:2px;overflow:hidden;background:var(--card);flex-wrap:wrap}
-.seg button{border:0;background:none;padding:10px 12px;font-size:14px;font-weight:600;min-height:44px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);flex-wrap:wrap}
+.seg button{border:0;background:none;padding:10px 13px;font-size:14px;font-weight:600;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:0;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .card .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .card .topic{font-size:13px;color:var(--mute)}
 .card p{font-weight:600}
 .card .where{font-size:14px;color:var(--mute)}
-.bar{height:8px;border-radius:0;background:light-dark(#f6c9d1,#3d1820);overflow:hidden}
+.bar{height:7px;border-radius:4px;background:color-mix(in srgb,var(--bad) 25%,var(--card));overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ver)}
 .meta{font-size:13px;color:var(--mute)}
 .empty{color:var(--mute);padding:20px 0}
-aside.form{background:var(--card);border:2px solid var(--ink);border-radius:2px;padding:20px;position:sticky;top:80px}
+aside.form{position:sticky;top:84px}
 form{display:grid;gap:12px;margin-top:12px}
 label{font-size:14px;font-weight:600;display:grid;gap:5px}
 label.row{display:flex;gap:10px;align-items:flex-start;font-weight:500}
-label.row input{min-height:auto;width:20px;height:20px;margin-top:2px;flex:none}
+label.row input{min-height:auto;width:20px;height:20px;margin-top:2px;flex:none;padding:0}
 textarea{resize:vertical;min-height:96px}
 .hint{font-size:13px;color:var(--mute);font-weight:400}
 .toggle{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;color:var(--mute)}
-.toggle input{width:20px;height:20px}
-
-/* prayer + map */
-#prayer{background:var(--bg)}
-.pgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px;margin-top:32px;align-items:start}
-.pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:0;padding:20px}
-.next{background:var(--band);color:#fff;border-radius:0;padding:16px 18px}
-.next small{opacity:.85;font-size:14px}
-.next b{display:block;font:800 44px Archivo,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;line-height:1.05;margin:4px 0}
-.times{list-style:none;padding:0;margin:14px 0 0}
-.times li{display:flex;justify-content:space-between;padding:10px 6px;border-bottom:1px solid var(--line);font-weight:500}
-.times li.now{color:var(--coral);font-weight:800}
-.times li.past{color:var(--mute)}
-.times li span:last-child{font-variant-numeric:tabular-nums}
-.remind{display:grid;gap:10px;margin-top:16px}
-.remind label.row{font-weight:600}
-.remind select{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:10px 12px;min-height:44px;font-size:16px}
-.mctl{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.mctl label{flex:1 1 200px}
-.mctl select{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:10px 12px;min-height:44px;font-size:16px}
-.mwrap{overflow-x:auto}
-.map{min-width:620px;width:100%;height:auto;display:block;background:light-dark(#e6eee0,#18201a);touch-action:manipulation}
-.map .b{fill:light-dark(#ffffff,#222220);stroke:light-dark(#9a9a96,#55554f);stroke-width:2;cursor:pointer}
-.map .b:hover{stroke:var(--blue)}
-.map .b.start{stroke:var(--blue);stroke-width:4}
-.map .b.pray{fill:light-dark(#ffffff,#222220);stroke:var(--ink);stroke-width:3}
-.map .b.dest{stroke:var(--coral);stroke-width:4}
-.map text{font:600 18px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
-.map text.s{font-size:14px;font-weight:500;fill:var(--mute)}
-.map .walk{stroke:light-dark(#fbfbf8,#3a3a36);stroke-width:16;stroke-linecap:round;fill:none}
-.map .road{stroke:light-dark(#bdbdb8,#44443f);stroke-width:26;fill:none}
-.map .route{stroke:var(--coral);stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 10;animation:dash 1s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-24}}
-.dirs{margin:14px 0 0;padding-left:22px}
-.dirs li{padding:4px 0}
-.rsum{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin-top:14px}
-.rsum b{font:800 30px Archivo,sans-serif;font-stretch:112%}
-.plist{display:grid;gap:8px;margin-top:14px}
-.pitem{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:0;padding:10px 12px;flex-wrap:wrap}
-.pitem.on{border-color:var(--ink);border-left:8px solid var(--coral)}
-.pitem small{color:var(--mute);display:block;font-size:13px}
-.ping{position:fixed;top:72px;left:50%;transform:translate(-50%,-160%);width:min(560px,94vw);background:var(--card);color:var(--ink);border:3px solid var(--ink);border-left:12px solid var(--coral);border-radius:0;box-shadow:8px 8px 0 var(--ink);padding:16px 18px;z-index:30;transition:transform .3s,visibility .3s;visibility:hidden}
-.ping.on{transform:translate(-50%,0);visibility:visible}
-.ping b{font:800 20px Archivo,sans-serif;font-stretch:112%;display:block}
-.ping .votes{margin-top:10px}
-@media (max-width:960px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.toggle input{width:20px;height:20px;min-height:auto;padding:0}
 
 footer{background:var(--band);color:#fff;padding:36px 0}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
-footer p{opacity:.85;font-size:14px;max-width:46em}
+footer p{opacity:.85;font-size:14px;max-width:50em}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:2px;font-weight:600;transition:transform .25s;z-index:20;max-width:90vw;visibility:hidden;transition:transform .25s,visibility .25s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;max-width:90vw;visibility:hidden;transition:transform .25s,visibility .25s}
 .toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+.ping{position:fixed;top:76px;left:50%;transform:translate(-50%,-180%);width:min(560px,94vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;z-index:55;transition:transform .3s,visibility .3s;visibility:hidden}
+.ping.on{transform:translate(-50%,0);visibility:visible}
+.ping b{font:800 19px Archivo,sans-serif;display:block}
 
+@media (max-width:1060px){nav{display:none}.hbtn small{display:none}.pray{margin-left:auto}}
 @media (max-width:960px){
-  .hero .wrap,.board{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap,.board,.cols{grid-template-columns:minmax(0,1fr)}
   aside.form{position:static}
   .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:600px){
-  nav{display:none}
-  .flow,.rule{grid-template-columns:minmax(0,1fr)}
+  .flow,.rule,.f2{grid-template-columns:minmax(0,1fr)}
   .chat{height:78vh}
-  section{padding:52px 0}
+  section{padding:54px 0}
+  .day{min-height:52px;padding:3px}
+  .day i{font-size:0;height:6px;padding:0}
+  .logo span{display:none}
 }
 </style>
 </head>
@@ -229,15 +267,34 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
 <header>
   <div class="wrap">
     <a class="logo" href="#top">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff"/><path d="M8 14.5l4 4 8-9" stroke="#ff5b3a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      CampusLoop
+      <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#f29100"/><path d="M8 14.5l4 4 8-9" stroke="#233369" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>CampusLoop</span>
     </a>
     <nav>
       <a href="#ask">Ask</a>
-      <a href="#prayer">Prayer &amp; map</a>
-      <a href="#trust">How trust works</a>
+      <a href="#events">Events</a>
+      <a href="#mapsec">Map</a>
       <a href="#board">Student reports</a>
     </nav>
+    <div class="pray" id="pray">
+      <button class="hbtn" id="prayBtn" type="button" aria-expanded="false" aria-controls="prayPop">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7.5 7.5 0 1 0 16.8 15 6 6 0 0 1 13.5 3.2z" fill="#f29100"/></svg>
+        <span id="prayNext">Prayer times</span>
+      </button>
+      <div class="pop" id="prayPop">
+        <div class="pop-in">
+          <h3>Prayer times today</h3>
+          <ul class="times" id="times"></ul>
+          <label class="row"><input type="checkbox" id="rOn"> Notify me before each prayer</label>
+          <label class="row" style="display:block">How early
+            <select id="rMin"><option value="0">At the time of prayer</option><option value="5">5 minutes before</option><option value="10" selected>10 minutes before</option><option value="15">15 minutes before</option></select>
+          </label>
+          <div class="votes"><button class="vote" type="button" id="rTest">Test it</button><button class="vote" type="button" data-route="nearest">Nearest musolla</button></div>
+          <p class="hint" id="rNote" style="margin-top:10px">Bandar Sunway, JAKIM-style angles. May differ from e-Solat by a minute or two. Reminders work while this page is open.</p>
+        </div>
+      </div>
+    </div>
+    <button class="hbtn" id="theme" type="button" aria-label="Switch to dark mode"></button>
   </div>
 </header>
 
@@ -256,7 +313,7 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
 
     <div class="chat" id="ask" aria-label="Campus assistant chat">
       <div class="chat-top">
-        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff"/><path d="M8 14.5l4 4 8-9" stroke="#e4002b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#f29100"/><path d="M8 14.5l4 4 8-9" stroke="#233369" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <b>Campus assistant</b>
         <small>Sample campus data</small>
       </div>
@@ -270,40 +327,63 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
   </div>
 </div>
 
-<section id="prayer">
+<section id="events" class="alt">
   <div class="wrap">
-    <h2>Prayer times, and the way to the nearest musolla</h2>
-    <p class="kicker">Times for today, a ping before each prayer, and a walking route from wherever you are. Each prayer space carries what students have confirmed about it.</p>
-    <div class="pgrid">
-      <div class="pcard">
-        <div class="next" id="next"></div>
-        <ul class="times" id="times"></ul>
-        <p class="hint" style="margin-top:10px">Calculated for Bandar Sunway with JAKIM-style angles (Fajr and Isha at 18°). Times can differ from the official JAKIM e-Solat timetable by a minute or two.</p>
-        <div class="remind">
-          <label class="row"><input type="checkbox" id="rOn"> Ping me before each prayer</label>
-          <label>How early<select id="rMin"><option value="0">At the time of prayer</option><option value="5">5 minutes before</option><option value="10" selected>10 minutes before</option><option value="15">15 minutes before</option></select></label>
-          <button class="btn ghost" type="button" id="rTest">Test the reminder now</button>
-          <span class="hint" id="rNote">Reminders work while this page is open in a tab.</span>
+    <h2>Society events</h2>
+    <p class="kicker">Events from Sunway's public listings, with a link to each source. Where a listing gives no time or price, it says so; if you know, add the event and classmates can confirm it.</p>
+    <div class="cols">
+      <div class="panel">
+        <div class="calhead">
+          <h3 id="calTitle"></h3>
+          <button class="nav-b" type="button" id="calPrev" aria-label="Previous month">‹</button>
+          <button class="nav-b" type="button" id="calToday">Today</button>
+          <button class="nav-b" type="button" id="calNext" aria-label="Next month">›</button>
         </div>
+        <div class="grid" id="calGrid"></div>
       </div>
-
-      <div class="mcard">
-        <div class="mctl">
-          <label>You are at<select id="from"></select></label>
-          <label>Go to<select id="to"></select></label>
-        </div>
-        <div class="mwrap"><svg class="map" id="map" viewBox="0 0 1000 560" role="img" aria-label="Campus map with walking route"></svg></div>
-        <div class="rsum" id="rsum"></div>
-        <ol class="dirs" id="dirs"></ol>
-        <div class="sub">Prayer spaces by walking distance</div>
-        <div class="plist" id="plist"></div>
-        <p class="hint" style="margin-top:10px">Tap a building on the map to set where you are. Map and buildings are a sample campus.</p>
+      <div>
+        <div class="calhead"><h3 id="evTitle" style="font-size:19px"></h3><button class="link" type="button" id="evAll" hidden>Whole month</button></div>
+        <div class="evs" id="evList"></div>
+        <details class="addev">
+          <summary>Add an event you know about</summary>
+          <form id="evForm">
+            <label>Event name<input id="eTitle" required maxlength="90"></label>
+            <label>Society or organiser<input id="eOrg" required maxlength="80" placeholder="e.g. Sunway University Student Council"></label>
+            <div class="f2"><label>Date<input id="eDate" type="date" required></label><label>Time<input id="eTime" maxlength="40" placeholder="e.g. 7 PM to 10 PM"></label></div>
+            <div class="f2"><label>Location<input id="ePlace" maxlength="80" placeholder="e.g. Sunway Square"></label><label>Price<input id="ePrice" maxlength="40" placeholder="e.g. Free, RM15"></label></div>
+            <button class="btn" type="submit">Add event</button>
+            <span class="hint">It shows as Unverified until classmates confirm it.</span>
+          </form>
+        </details>
       </div>
     </div>
   </div>
 </section>
 
-<section id="trust">
+<section id="mapsec">
+  <div class="wrap">
+    <h2>Find your way</h2>
+    <p class="kicker">Pick where you are and where you're going. Leave it on "Nearest prayer space" to get the closest musolla, surau or masjid.</p>
+    <div class="cols">
+      <div class="panel">
+        <div class="mctl">
+          <label>You are at<select id="from"></select></label>
+          <label>Go to<select id="to"></select></label>
+        </div>
+        <div class="mwrap"><svg class="map" id="map" viewBox="0 0 1000 560" role="img" aria-label="Campus map with walking route"></svg></div>
+        <p class="hint" style="margin-top:10px">Tap a building to set where you are. The map is a sample layout, not Sunway's real campus.</p>
+      </div>
+      <div class="panel">
+        <div class="rsum" id="rsum" style="margin-top:0"></div>
+        <ol class="dirs" id="dirs"></ol>
+        <div class="sub">Prayer spaces by walking distance</div>
+        <div class="plist" id="plist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trust" class="alt">
   <div class="wrap">
     <h2>How a student report becomes an answer</h2>
     <p class="kicker">Votes measure agreement, not truth, so they never overwrite the university's own information. A report that contradicts it is shown beside it, labelled, until staff update the record.</p>
@@ -407,7 +487,7 @@ const SEED = [
   {id:'s-microwave', src:'student', topic:'food', place:'Student Hub, Ground floor beside the lifts', claim:'There are three free microwaves beside the lifts for heating up food you bring from home.', agree:7, dispute:0, last:day(5), by:'Priya', tags:'microwave heat bring home lunch'},
 
   {id:'o-prayer', src:'official', topic:'prayer', place:'Block C, Level 2 surau', claim:'Separate prayer rooms for men and women with ablution areas. Open from Fajr to Isha daily.', agree:10, dispute:0, last:day(1), doc:'Student facilities map', room:'blkC'},
-  {id:'s-prayer-b3', src:'student', topic:'prayer', place:'Block E, Level 3 musolla', claim:'The small musolla on Block E Level 3 is much less crowded than the main surau, especially for Dhuhr.', agree:8, dispute:0, last:day(2), by:'Faris', tags:'crowded quiet dhuhr empty', room:'blkE'},
+  {id:'s-prayer-b3', src:'student', topic:'prayer', place:'Block E, Level 3 musolla', claim:'The small musolla on Block E Level 3 is much less crowded than the main surau, especially for Duhr.', agree:8, dispute:0, last:day(2), by:'Faris', tags:'crowded quiet duhr empty', room:'blkE'},
   {id:'s-masjid', src:'student', topic:'prayer', place:'Masjid outside the main gate', claim:'The masjid just outside the main gate holds Jumuah at 1:15 PM and is about a 6 minute walk from the Student Hub.', agree:3, dispute:0, last:day(1), by:'Umar', tags:'masjid mosque jumuah friday', room:'masjid'},
 
   {id:'o-park', src:'official', topic:'parking', place:'Car Park C, beside the Sports Centre', claim:'A student parking permit is required Monday to Saturday. Parking is free on Sundays and public holidays.', agree:5, dispute:1, last:day(9), doc:'Parking regulations'},
@@ -435,10 +515,10 @@ try { saved = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){}
 const added = saved.added || [];          // reports submitted in this browser
 const myVotes = saved.votes || {};       // id -> 1 (confirm) | -1 (dispute)
 const extra = saved.extra || {};         // demo-mode votes: id -> {agree, dispute, last}
-function persist(){ try{ localStorage.setItem(LS, JSON.stringify({added, votes:myVotes, extra, voteDays:saved.voteDays})); }catch(e){} }
+function persist(){ try{ localStorage.setItem(LS, JSON.stringify({added, votes:myVotes, extra, voteDays:saved.voteDays, events:saved.events})); }catch(e){} }
 
 const all = () => [...SEED, ...added];
-const byId = id => all().find(k => k.id === id);
+const byId = id => [...all(), ...allEvents()].find(k => k.id === id);
 
 /* counts include this browser's vote and any demo votes */
 function counts(k){
@@ -553,11 +633,12 @@ function answerCard(k, primary){
 
 function botReply(q){
   const lq = q.toLowerCase();
-  if (/(time|waktu|when|what time|next|schedule|jadual)/.test(lq) && /(pray|solat|salah|fajr|subuh|dhuhr|dhur|zuhr|zohor|asr|asar|maghrib|isha|isyak)/.test(lq)) {
+  if (/(time|waktu|when|what time|next|schedule|jadual)/.test(lq) && /(pray|solat|salah|fajr|subuh|duhr|dhuhr|dhur|zuhr|zohor|asr|asar|maghrib|isha|isyak)/.test(lq)) {
     const t = todayTimes(), nx = nextPrayer();
     return `<div class="bubble">Today's prayer times on campus: ${PRAYERS.map(p => `${p.name} <b>${fmt(t[p.id])}</b>`).join(' · ')}.<br>Next is <b>${nx.name}</b> at ${fmt(nx.at)}, in ${countdown(nx.mins)}.
-      <br><button class="link" data-route="nearest">Directions to the nearest prayer space</button> · <button class="link" data-go="prayer">Turn on reminders</button></div>`;
+      <br><button class="link" data-route="nearest">Directions to the nearest prayer space</button> · <button class="link" data-pray="1">Turn on notifications</button></div>`;
   }
+  if (/(event|events|happening|society|societies|club|concert|festival|workshop|activit)/.test(lq) && !/(clubs fair|join a club)/.test(lq)) return eventsReply();
   const r = search(q);
   if (!r) return `<div class="bubble">I don't have anything on that yet. If you know the answer from experience, add it and other students can confirm it.
     <br><button class="link" data-add="" data-claim="${esc(q)}">Add a report about this</button></div>`;
@@ -572,7 +653,7 @@ function botReply(q){
 /* ---------- Chat ---------- */
 let chat = [];
 const log = document.getElementById('log');
-const SUGGEST = ['Where can I print documents after 8 PM?', 'When is the next prayer?', 'Where can I study quietly?', 'Is there a less crowded prayer room?', 'Is parking free on weekends?', 'Where can I get food late at night?'];
+const SUGGEST = ['Where can I print documents after 8 PM?', 'When is the next prayer?', 'What society events are coming up?', 'Where can I study quietly?', 'Is there a less crowded prayer room?', 'Is parking free on weekends?', 'Where can I get food late at night?'];
 
 function renderChat(){
   log.innerHTML = `<div class="msg bot"><div class="bubble">Hi! Ask me anything about campus. I'll tell you what's official, what students have confirmed, and what's still unverified.</div></div>`
@@ -627,7 +708,7 @@ function renderStats(){
      <div><b>${st.filter(k => tier(k) === 'unverified').length}</b><span>awaiting checks</span></div>
      <div><b>${votes}</b><span>student votes</span></div>`;
 }
-function renderAll(){ renderChat(); renderBoard(); renderStats(); renderMap(); }
+function renderAll(){ renderChat(); renderBoard(); renderStats(); renderMap(); renderCal(); }
 
 document.getElementById('search').addEventListener('input', renderBoard);
 topicSel.addEventListener('change', renderBoard);
@@ -700,7 +781,7 @@ document.getElementById('tipForm').addEventListener('submit', e => {
 
 /* ---------- Prayer times (calculated locally, no internet needed) ---------- */
 const CAMPUS = {lat:3.0670, lng:101.6040, tz:8};
-const PRAYERS = [{id:'fajr',name:'Fajr'},{id:'sunrise',name:'Sunrise',info:true},{id:'dhuhr',name:'Dhuhr'},{id:'asr',name:'Asr'},{id:'maghrib',name:'Maghrib'},{id:'isha',name:'Isha'}];
+const PRAYERS = [{id:'fajr',name:'Fajr'},{id:'sunrise',name:'Sunrise',info:true},{id:'duhr',name:'Duhr'},{id:'asr',name:'Asr'},{id:'maghrib',name:'Maghrib'},{id:'isha',name:'Isha'}];
 function prayerTimes(y, m, d, {lat, lng, tz}){
   const R = Math.PI / 180, sin = x => Math.sin(x*R), cos = x => Math.cos(x*R), tan = x => Math.tan(x*R);
   const asin = x => Math.asin(x)/R, acos = x => Math.acos(x)/R, atan2 = (a, b) => Math.atan2(a, b)/R;
@@ -714,7 +795,7 @@ function prayerTimes(y, m, d, {lat, lng, tz}){
   const arc = (alt, t) => { const dc = sun(t).decl; return acos((sin(alt) - sin(dc)*sin(lat)) / (cos(dc)*cos(lat))) / 15; };
   const asrAlt = t => Math.atan(1 / (1 + tan(Math.abs(lat - sun(t).decl)))) / R;   // Shafi'i: shadow = 1x object
   const noon = fix(12 - sun(0.5).eqt, 24), base = tz - lng/15, ih = 1/60;          // 1 minute ihtiyat (safety margin)
-  const raw = {fajr: noon - arc(-18, 0.2) + ih, sunrise: noon - arc(-0.833, 0.25) - ih, dhuhr: noon + ih,
+  const raw = {fajr: noon - arc(-18, 0.2) + ih, sunrise: noon - arc(-0.833, 0.25) - ih, duhr: noon + ih,
                asr: noon + arc(asrAlt(0.6), 0.6) + ih, maghrib: noon + arc(-0.833, 0.75) + ih, isha: noon + arc(-18, 0.8) + ih};
   return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round((v + base) * 60)])); // minutes after midnight
 }
@@ -731,7 +812,7 @@ function nextPrayer(){
 }
 function renderPrayer(){
   const t = todayTimes(), now = campusNow().mins, nx = nextPrayer();
-  document.getElementById('next').innerHTML = `<small>Next prayer${nx.tomorrow ? ' (tomorrow)' : ''}</small><b>${nx.name} · ${fmt(nx.at)}</b><small>in ${countdown(nx.mins)}</small>`;
+  document.getElementById('prayNext').innerHTML = `${nx.name} ${fmt(nx.at)} <small>in ${countdown(nx.mins)}</small>`;
   document.getElementById('times').innerHTML = PRAYERS.map(p => `<li class="${!nx.tomorrow && p.id === nx.id ? 'now' : t[p.id] <= now ? 'past' : ''}"><span>${p.name}</span><span>${fmt(t[p.id])}</span></li>`).join('');
 }
 
@@ -765,7 +846,7 @@ rOn.addEventListener('change', async () => {
     let note = 'Reminders on. You will get a banner and a chime while this page is open.';
     try { if (window.Notification && Notification.permission === 'default') await Notification.requestPermission(); if (window.Notification?.permission === 'granted') note = 'Reminders on, including system notifications.'; } catch(e){}
     document.getElementById('rNote').textContent = note; toast('Prayer reminders on.');
-  } else document.getElementById('rNote').textContent = 'Reminders work while this page is open in a tab.';
+  } else document.getElementById('rNote').textContent = 'Reminders are off.';
 });
 rMin.addEventListener('change', saveRemind);
 document.getElementById('rTest').addEventListener('click', () => { const nx = nextPrayer(); ping(nx, nx.mins); });
@@ -895,9 +976,117 @@ document.getElementById('map').addEventListener('click', e => {
 document.addEventListener('click', e => {
   const r = e.target.closest('[data-route]'), g = e.target.closest('[data-go]');
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  if (r) { toSel.value = r.dataset.route; renderMap(); saveMap(); document.getElementById('map').scrollIntoView({behavior:smooth, block:'center'}); }
+  if (e.target.closest('[data-pray]')) { const pr = document.getElementById('pray'); pr.classList.add('open'); document.getElementById('prayBtn').setAttribute('aria-expanded', 'true'); window.scrollTo({top:0, behavior:smooth}); }
+  if (r) { document.getElementById('pray').classList.remove('open'); toSel.value = r.dataset.route; renderMap(); saveMap(); document.getElementById('map').scrollIntoView({behavior:smooth, block:'center'}); }
   if (g) document.getElementById(g.dataset.go).scrollIntoView({behavior:smooth});
 });
+
+/* ---------- Society events (from Sunway's public listings; checked Dec 2026) ---------- */
+const EVENTS = [
+  {id:'ev-bond', title:'Clubs & Societies Leaders Bonding Night 2026', org:'Sunway University Student Council, Extracurricular Department, with Sunway College Student Council', start:'2026-03-13', note:'Over 35 clubs and societies took part. Registration was by QR code.', url:'https://sunwayuniversity.edu.my/news/school/Sunway%20University%20Student%20Council'},
+  {id:'ev-chess', title:'6th Sunway Chess Championship', org:'Sunway student organisations', month:'2026-06', url:'https://student.sunway.edu.my/campus-life/student-organisations'},
+  {id:'ev-undokai', title:'Sunway Undokai 2026', org:'Sunway student organisations', month:'2026-06', url:'https://student.sunway.edu.my/campus-life/student-organisations'},
+  {id:'ev-sunfest', title:'SunFest 2026: Harvest of Wonders', org:'Sunway University Student Council', start:'2026-07-07', end:'2026-07-10', url:'https://sunwayuniversity.edu.my/news/school/Sunway%20University%20Student%20Council'},
+  {id:'ev-malam', title:'Malam Reminisensi', org:'Sunway student organisations', month:'2026-07', url:'https://student.sunway.edu.my/campus-life/student-organisations'},
+  {id:'ev-sunmex', title:'Sunway Music Expo (SUNMEX 2026)', org:'Listed on the university events calendar', start:'2026-08-15', end:'2026-08-16', place:'Sunway Square', url:'https://sunwayuniversity.edu.my/events?page=2'},
+  {id:'ev-laff', title:'24th Latin American Film Festival (LAFF) 2026', org:'Listed on the university events calendar', start:'2026-10-28', end:'2026-10-29', place:'JC1 and Recital Hall', url:'https://sunwayuniversity.edu.my/events?page=2'},
+  {id:'ev-kpop', title:'K-Pop Master Class and Workshop', org:'Listed on the university events calendar', start:'2026-11-07', end:'2026-11-08', place:'Recital Hall, Level 4, Sunway Square', url:'https://sunwayuniversity.edu.my/events?page=2'},
+  {id:'ev-visit', title:'Sunway Group Visit & Engagement', org:'Sunway University Student Council', start:'2026-12-02', time:'1:00 PM to 5:00 PM', place:'Participants gather at the Student Hub', note:'Includes a fireside chat on the Sunway Next 50 vision.', url:'https://luma.com/13t37xv7'},
+  {id:'ev-open', title:'Sunway Education Open Day', org:'Sunway Education Group (campus event)', start:'2026-12-12', end:'2026-12-13', time:'10:00 AM to 4:00 PM', url:'https://sunwaycollege.edu.my/news-events/sunway-education-open-day-december-2026'}
+].map(e => ({src:'official', doc:'Public listing', agree:0, dispute:0, ...e}));
+const addedEvents = saved.events || [];
+function allEvents(){ return [...EVENTS, ...addedEvents]; }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const parse = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd || 1); };
+const todayStr = () => ymd(new Date());
+const evEnd = e => e.end || e.start;
+const evOn = (e, d) => e.start && e.start <= d && d <= evEnd(e);
+const evInMonth = (e, y, m) => { const k = y + '-' + String(m + 1).padStart(2, '0'); return e.month === k || (e.start && e.start.slice(0, 7) <= k && evEnd(e).slice(0, 7) >= k); };
+function whenText(e){
+  if (e.month) { const d = parse(e.month + '-01'); return d.toLocaleDateString('en-GB', {month:'long', year:'numeric'}) + ' (day not listed)'; }
+  const o = {weekday:'short', day:'numeric', month:'short', year:'numeric'}, a = parse(e.start).toLocaleDateString('en-GB', o);
+  return e.end && e.end !== e.start ? a + ' to ' + parse(e.end).toLocaleDateString('en-GB', o) : a;
+}
+let calY = new Date().getFullYear(), calM = new Date().getMonth(), selDay = null;
+function evCard(e){
+  const past = (e.month ? e.month + '-31' : evEnd(e)) < todayStr(), d = e.start ? parse(e.start) : null;
+  const na = t => `<span class="na">${t}</span>`;
+  return `<article class="ev${past ? ' past' : ''}">
+    <div class="date">${d ? `<b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span>` : `<b>?</b><span>${MON[parse(e.month + '-01').getMonth()]}</span>`}</div>
+    <div>
+      <div>${e.src === 'official' ? '<span class="badge official">Public listing</span>' : badge(e)}${past ? ' <span class="badge conflict">Past</span>' : ''}</div>
+      <h3>${esc(e.title)}</h3><div class="org">${esc(e.org)}</div>
+      <dl class="facts">
+        <dt>When</dt><dd>${esc(whenText(e))}${e.time ? ', ' + esc(e.time) : ''}${!e.time ? ' · ' + na('time not listed') : ''}</dd>
+        <dt>Where</dt><dd>${e.place ? esc(e.place) : na('Not listed')}</dd>
+        <dt>Price</dt><dd>${e.price ? esc(e.price) : na('Not listed in the public listing')}</dd>
+        ${e.note ? `<dt>Note</dt><dd>${esc(e.note)}</dd>` : ''}
+      </dl>
+      ${e.url ? `<a class="src" href="${esc(e.url)}" target="_blank" rel="noopener">Source: ${esc(e.url.replace(/^https?:\/\//, '').split('/')[0])}</a>` : ''}
+      ${e.src === 'student' ? voteRow(e) : ''}
+    </div>
+  </article>`;
+}
+function renderCal(){
+  const first = new Date(calY, calM, 1), off = (first.getDay() + 6) % 7, days = new Date(calY, calM + 1, 0).getDate(), today = todayStr();
+  document.getElementById('calTitle').textContent = first.toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+  let h = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < off; i++) h += '<div class="day out"></div>';
+  for (let n = 1; n <= days; n++) {
+    const d = ymd(new Date(calY, calM, n)), evs = allEvents().filter(e => evOn(e, d) && !disputed(e));
+    h += `<button type="button" class="day${d === today ? ' today' : ''}${d === selDay ? ' sel' : ''}" data-day="${d}" aria-label="${n} ${MON[calM]}${evs.length ? ', ' + evs.length + ' event' + (evs.length > 1 ? 's' : '') : ''}"><b>${n}</b>${evs.slice(0, 2).map(e => `<i class="${e.src === 'student' ? 'u' : ''}">${esc(e.title)}</i>`).join('')}${evs.length > 2 ? `<small>+${evs.length - 2}</small>` : ''}</button>`;
+  }
+  document.getElementById('calGrid').innerHTML = h;
+  const list = allEvents().filter(e => selDay ? evOn(e, selDay) : evInMonth(e, calY, calM)).sort((a, b) => (a.start || a.month).localeCompare(b.start || b.month));
+  document.getElementById('evTitle').textContent = selDay ? parse(selDay).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}) : 'Events in ' + first.toLocaleDateString('en-GB', {month:'long'});
+  document.getElementById('evAll').hidden = !selDay;
+  document.getElementById('evList').innerHTML = list.length ? list.map(evCard).join('') : `<p class="empty">No events listed${selDay ? ' on this day' : ' this month'} yet. Know of one? Add it below.</p>`;
+}
+const moveCal = n => { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } selDay = null; renderCal(); };
+document.getElementById('calPrev').addEventListener('click', () => moveCal(-1));
+document.getElementById('calNext').addEventListener('click', () => moveCal(1));
+document.getElementById('calToday').addEventListener('click', () => { calY = new Date().getFullYear(); calM = new Date().getMonth(); selDay = null; renderCal(); });
+document.getElementById('evAll').addEventListener('click', () => { selDay = null; renderCal(); });
+document.getElementById('calGrid').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; selDay = selDay === b.dataset.day ? null : b.dataset.day; renderCal(); });
+document.getElementById('evForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = i => document.getElementById(i).value.trim();
+  addedEvents.unshift({id:'ue-' + Date.now(), src:'student', mine:true, title:v('eTitle'), org:v('eOrg'), start:v('eDate'), time:v('eTime'), place:v('ePlace'), price:v('ePrice'), agree:0, dispute:0, last:todayStr(), by:'You'});
+  saved.events = addedEvents; persist();
+  const d = parse(v('eDate')); calY = d.getFullYear(); calM = d.getMonth(); selDay = null;
+  e.target.reset(); renderCal(); snap(); toast('Event added as Unverified. Classmates can confirm it.');
+});
+function eventsReply(){
+  const t = todayStr(), up = allEvents().filter(e => e.start && evEnd(e) >= t && !disputed(e)).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
+  const recent = allEvents().filter(e => e.start && evEnd(e) < t).sort((a, b) => b.start.localeCompare(a.start)).slice(0, 2);
+  if (up.length) return `<div class="bubble">Coming up:</div>${up.map(evCard).join('')}<button class="link" data-go="events">Open the events calendar</button>`;
+  return `<div class="bubble">No society events are listed after today in Sunway's public listings yet. The most recent ones were:</div>${recent.map(evCard).join('')}
+    <button class="link" data-go="events">Open the events calendar</button> · <button class="link" data-go="events" data-addev="1">Add an event you know about</button>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-addev]')) document.querySelector('details.addev').open = true; });
+
+/* ---------- Prayer pop-up: hover on desktop, tap on touch ---------- */
+const prayEl = document.getElementById('pray'), prayBtn = document.getElementById('prayBtn');
+prayBtn.addEventListener('click', () => { const o = prayEl.classList.toggle('open'); prayBtn.setAttribute('aria-expanded', o); });
+document.addEventListener('click', e => { if (!e.target.closest('#pray') && !e.target.closest('[data-pray]')) { prayEl.classList.remove('open'); prayBtn.setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { prayEl.classList.remove('open'); prayBtn.setAttribute('aria-expanded', 'false'); } });
+
+/* ---------- Light / dark mode ---------- */
+const themeBtn = document.getElementById('theme');
+function paintTheme(){
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.innerHTML = dark
+    ? '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="#f29100"/><g stroke="#f29100" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></g></svg> Light'
+    : '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7.5 7.5 0 1 0 16.8 15 6 6 0 0 1 13.5 3.2z" fill="#fff"/></svg> Dark';
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+}
+themeBtn.addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(LS + '.theme', t); } catch(e){}
+  paintTheme();
+});
+paintTheme();
 
 let tt;
 function toast(m){ const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -908,7 +1097,7 @@ addEventListener('claude:export', e => e.detail?.setRows?.('#cards', all().filte
 })));
 
 /* Keep the chat and the unsent draft across page reloads */
-const FIELDS = ['q', 'fTopic', 'fPlace', 'fClaim', 'fName'];
+const FIELDS = ['q', 'fTopic', 'fPlace', 'fClaim', 'fName', 'eTitle', 'eOrg', 'eDate', 'eTime', 'ePlace', 'ePrice'];
 function snap(){
   window.claude?.hot?.snapshot?.(() => ({chat: chat.filter(m => !m.pending), draft: Object.fromEntries(FIELDS.map(i => [i, document.getElementById(i).value])), conflict: document.getElementById('fConflict').checked}));
 }
