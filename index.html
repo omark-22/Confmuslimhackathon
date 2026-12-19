@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusLoop</title>
+<meta name="claude:search" content="CampusLoop is a campus assistant chat that answers questions about university facilities, services and student life, and labels every answer as Official, Community verified or Unverified. Students submit what they know from experience and confirm or dispute each other's reports, so the knowledge base stays current. Bright blue page with a chat panel, trust badges, confidence levels and a board of student reports with vote buttons. It also shows today's Muslim prayer times, pings a reminder before each prayer, and draws walking directions on a 2D campus map to the nearest musolla, surau or masjid. Like a campus FAQ chatbot crossed with a crowd-verified wiki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1124);
+  --ink:light-dark(#121527,#eceefa);
+  --mute:light-dark(#5a5f78,#a3a8c3);
+  --line:light-dark(#e3e6f2,#262b4a);
+  --soft:light-dark(#f2f4ff,#161a35);
+  --card:light-dark(#ffffff,#141831);
+  --blue:light-dark(#2339e0,#7083ff);
+  --band:light-dark(#2339e0,#18249a);
+  --coral:#ff5b3a;
+  --off:light-dark(#2339e0,#8c9bff);
+  --ver:light-dark(#0a7f73,#3fd1bf);
+  --unv:light-dark(#c2410c,#ff9a5c);
+  --bad:light-dark(#b91c1c,#ff7676);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+h3{font-size:18px;font-weight:700;line-height:1.25}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--band);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.logo{font:800 20px Sora,sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{flex:none}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;opacity:.9}
+nav a:hover{background:rgba(255,255,255,.14);opacity:1}
+
+/* hero */
+.hero{background:var(--band);color:#fff;padding:36px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+.hero .lead{font-size:18px;opacity:.92;margin-top:16px;max-width:34em}
+.tiers{display:grid;gap:10px;margin-top:28px}
+.tier{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px}
+.tier b{display:block}
+.tier span{font-size:14px;opacity:.88}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;margin-top:2px}
+.stats{display:flex;gap:22px;margin-top:26px;flex-wrap:wrap}
+.stats b{font:800 32px Sora,sans-serif;display:block;line-height:1}
+.stats span{font-size:14px;opacity:.85}
+
+/* chat */
+.chat{background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 24px 60px rgba(8,14,70,.35);display:flex;flex-direction:column;height:min(680px,82vh);overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.chat-top b{font-family:Sora,sans-serif}
+.chat-top small{color:var(--mute);margin-left:auto;font-size:13px}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:92%}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px}
+.msg.bot{align-self:flex-start;width:100%}
+.bubble{background:var(--soft);border-radius:16px 16px 16px 4px;padding:12px 14px}
+.typing{display:inline-flex;gap:4px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.3}50%{opacity:1}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 18px 12px;scrollbar-width:thin}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px;flex:none}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.ask input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px;min-height:46px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:var(--coral);color:#fff;min-height:46px}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+
+/* answer card */
+.ans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.ans.primary{border-width:2px}
+.ans.official{border-color:var(--off)}
+.ans.verified{border-color:var(--ver)}
+.ans.unverified{border-color:var(--unv);border-style:dashed}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:light-dark(#fff,#0e1124);white-space:nowrap}
+.badge.official{background:var(--off)}
+.badge.verified{background:var(--ver)}
+.badge.unverified{background:var(--unv)}
+.badge.disputed{background:var(--bad)}
+.badge.conflict{background:transparent;color:var(--unv);border:1px solid var(--unv)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:10px;font-size:15px}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0}
+.facts dd.claim{font-weight:600}
+.conf{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.meter{display:inline-flex;gap:3px}
+.meter i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.meter.High i{background:var(--ver)}
+.meter.Medium i:nth-child(-n+2){background:var(--unv)}
+.meter.Low i:first-child{background:var(--bad)}
+.warn{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:10px;background:light-dark(#fff3ec,#2a1a14);color:var(--unv)}
+.votes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.vote{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px}
+.vote.up[aria-pressed=true]{background:var(--ver);border-color:var(--ver);color:#fff}
+.vote.down[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.vote:disabled{opacity:.5;cursor:not-allowed}
+.votes small{color:var(--mute);font-size:13px}
+.sub{font-size:14px;color:var(--mute);margin-top:12px;font-weight:600}
+.link{background:none;border:0;color:var(--blue);font-weight:600;padding:8px 0;text-decoration:underline;min-height:40px}
+
+/* trust flow */
+section{padding:72px 0}
+.kicker{color:var(--mute);font-size:17px;margin-top:12px;max-width:44em}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
+.step{border-top:6px solid var(--c);padding-top:14px}
+.step b{font:700 20px Sora,sans-serif;display:block;margin-bottom:6px}
+.step p{color:var(--mute);font-size:15px}
+.rule{margin-top:36px;background:var(--soft);border-radius:16px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.rule h3{margin-bottom:6px}
+.rule p{color:var(--mute);font-size:15px}
+
+/* board */
+#board{background:var(--soft)}
+.board{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;margin-top:32px;align-items:start}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters input,.filters select,form input,form select,form textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.filters input{flex:1 1 200px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);flex-wrap:wrap}
+.seg button{border:0;background:none;padding:10px 12px;font-size:14px;font-weight:600;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card .topic{font-size:13px;color:var(--mute)}
+.card p{font-weight:600}
+.card .where{font-size:14px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:light-dark(#f3d4d4,#3a1f26);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ver)}
+.meta{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+aside.form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:80px}
+form{display:grid;gap:12px;margin-top:12px}
+label{font-size:14px;font-weight:600;display:grid;gap:5px}
+label.row{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+label.row input{min-height:auto;width:20px;height:20px;margin-top:2px;flex:none}
+textarea{resize:vertical;min-height:96px}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;color:var(--mute)}
+.toggle input{width:20px;height:20px}
+
+/* prayer + map */
+#prayer{background:var(--bg)}
+.pgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px;margin-top:32px;align-items:start}
+.pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.next{background:var(--band);color:#fff;border-radius:12px;padding:16px 18px}
+.next small{opacity:.85;font-size:14px}
+.next b{display:block;font:800 40px Sora,sans-serif;line-height:1.05;margin:4px 0}
+.times{list-style:none;padding:0;margin:14px 0 0}
+.times li{display:flex;justify-content:space-between;padding:10px 6px;border-bottom:1px solid var(--line);font-weight:500}
+.times li.now{color:var(--blue);font-weight:700}
+.times li.past{color:var(--mute)}
+.times li span:last-child{font-variant-numeric:tabular-nums}
+.remind{display:grid;gap:10px;margin-top:16px}
+.remind label.row{font-weight:600}
+.remind select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+.mctl{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mctl label{flex:1 1 200px}
+.mctl select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+.mwrap{overflow-x:auto;border-radius:12px}
+.map{min-width:620px;width:100%;height:auto;display:block;border-radius:12px;background:light-dark(#e9f1e4,#17241c);touch-action:manipulation}
+.map .b{fill:light-dark(#ffffff,#232a4d);stroke:light-dark(#c9cede,#3a426e);stroke-width:2;cursor:pointer}
+.map .b:hover{stroke:var(--blue)}
+.map .b.start{stroke:var(--blue);stroke-width:4}
+.map .b.pray{fill:light-dark(#e7ebff,#26307a)}
+.map .b.dest{stroke:var(--coral);stroke-width:4}
+.map text{font:600 18px Inter,sans-serif;fill:var(--ink);pointer-events:none}
+.map text.s{font-size:14px;font-weight:500;fill:var(--mute)}
+.map .walk{stroke:light-dark(#fbfbf7,#2d3550);stroke-width:16;stroke-linecap:round;fill:none}
+.map .road{stroke:light-dark(#c8ccd4,#3a3f55);stroke-width:26;fill:none}
+.map .route{stroke:var(--coral);stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 10;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.dirs{margin:14px 0 0;padding-left:22px}
+.dirs li{padding:4px 0}
+.rsum{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin-top:14px}
+.rsum b{font:800 26px Sora,sans-serif}
+.plist{display:grid;gap:8px;margin-top:14px}
+.pitem{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.pitem.on{border-color:var(--coral);border-width:2px}
+.pitem small{color:var(--mute);display:block;font-size:13px}
+.ping{position:fixed;top:72px;left:50%;transform:translate(-50%,-160%);width:min(560px,94vw);background:var(--card);color:var(--ink);border:2px solid var(--blue);border-radius:16px;box-shadow:0 20px 50px rgba(8,14,70,.35);padding:16px 18px;z-index:30;transition:transform .3s,visibility .3s;visibility:hidden}
+.ping.on{transform:translate(-50%,0);visibility:visible}
+.ping b{font:700 19px Sora,sans-serif;display:block}
+.ping .votes{margin-top:10px}
+@media (max-width:960px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+
+footer{background:var(--band);color:#fff;padding:36px 0}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer p{opacity:.85;font-size:14px;max-width:46em}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .25s;z-index:20;max-width:90vw;visibility:hidden;transition:transform .25s,visibility .25s}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+
+@media (max-width:960px){
+  .hero .wrap,.board{grid-template-columns:minmax(0,1fr)}
+  aside.form{position:static}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  nav{display:none}
+  .flow,.rule{grid-template-columns:minmax(0,1fr)}
+  .chat{height:78vh}
+  section{padding:52px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff"/><path d="M8 14.5l4 4 8-9" stroke="#ff5b3a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CampusLoop
+    </a>
+    <nav>
+      <a href="#ask">Ask</a>
+      <a href="#prayer">Prayer &amp; map</a>
+      <a href="#trust">How trust works</a>
+      <a href="#board">Student reports</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Campus answers, checked by the students who were there.</h1>
+      <p class="lead">Ask about any building, service or bit of student life. Every answer says where it came from, how many students confirmed it, and how much you should trust it.</p>
+      <div class="tiers">
+        <div class="tier"><span class="dot" style="color:#2339e0"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1l6 3v4c0 3.5-2.6 6-6 7-3.4-1-6-3.5-6-7V4z" fill="currentColor"/></svg></span><div><b>Official</b><span>Taken from university documentation. Students can still flag it as out of date.</span></div></div>
+        <div class="tier"><span class="dot" style="color:#0a7f73"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span><div><b>Community verified</b><span>Submitted by a student, then confirmed by at least 5 others with 80% agreement.</span></div></div>
+        <div class="tier"><span class="dot" style="color:#c2410c"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6" fill="currentColor"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-dasharray="2.4 2"/></svg></span><div><b>Unverified</b><span>One student's report. Shown with a warning until enough classmates confirm it.</span></div></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="chat" id="ask" aria-label="Campus assistant chat">
+      <div class="chat-top">
+        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--blue)"/><path d="M8 14.5l4 4 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>Campus assistant</b>
+        <small>Sample campus data</small>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="askForm" autocomplete="off">
+        <input id="q" placeholder="Ask about printing, food, prayer rooms, parking…" aria-label="Your question" maxlength="200">
+        <button class="btn" type="submit">Ask</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<section id="prayer">
+  <div class="wrap">
+    <h2>Never miss a prayer between classes.</h2>
+    <p class="kicker">Today's prayer times for campus, a reminder before each one, and walking directions to the nearest musolla or masjid, with what students say about each space.</p>
+    <div class="pgrid">
+      <div class="pcard">
+        <div class="next" id="next"></div>
+        <ul class="times" id="times"></ul>
+        <p class="hint" style="margin-top:10px">Calculated for Bandar Sunway with JAKIM-style angles (Subuh and Isyak at 18°). Times can differ from the official JAKIM e-Solat timetable by a minute or two.</p>
+        <div class="remind">
+          <label class="row"><input type="checkbox" id="rOn"> Ping me before each prayer</label>
+          <label>How early<select id="rMin"><option value="0">At the time of prayer</option><option value="5">5 minutes before</option><option value="10" selected>10 minutes before</option><option value="15">15 minutes before</option></select></label>
+          <button class="btn ghost" type="button" id="rTest">Test the reminder now</button>
+          <span class="hint" id="rNote">Reminders work while this page is open in a tab.</span>
+        </div>
+      </div>
+
+      <div class="mcard">
+        <div class="mctl">
+          <label>You are at<select id="from"></select></label>
+          <label>Go to<select id="to"></select></label>
+        </div>
+        <div class="mwrap"><svg class="map" id="map" viewBox="0 0 1000 560" role="img" aria-label="Campus map with walking route"></svg></div>
+        <div class="rsum" id="rsum"></div>
+        <ol class="dirs" id="dirs"></ol>
+        <div class="sub">Prayer spaces by walking distance</div>
+        <div class="plist" id="plist"></div>
+        <p class="hint" style="margin-top:10px">Tap a building on the map to set where you are. Map and buildings are a sample campus.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trust">
+  <div class="wrap">
+    <h2>Popular is not the same as true, so trust is earned in steps.</h2>
+    <p class="kicker">A normal chatbot repeats whatever it finds. CampusLoop keeps every claim separate, shows who stands behind it, and never lets a student report silently overwrite an official answer.</p>
+    <div class="flow">
+      <div class="step" style="--c:var(--unv)"><b>1. Submitted</b><p>A student adds what they saw: the place, the claim, and whether it contradicts the official answer. It starts as Unverified.</p></div>
+      <div class="step" style="--c:var(--unv)"><b>2. Checked by peers</b><p>Classmates who have been there tap Confirm or Dispute. Each confirmation refreshes the "last verified" date.</p></div>
+      <div class="step" style="--c:var(--ver)"><b>3. Community verified</b><p>At 5 or more confirmations and 80% agreement, the report is promoted. Heavily disputed reports are hidden from answers.</p></div>
+      <div class="step" style="--c:var(--off)"><b>4. Flagging the official record</b><p>If a verified report contradicts an official answer, the answer shows the conflict and drops to Medium confidence until staff update it.</p></div>
+    </div>
+    <div class="rule">
+      <div><h3>Confidence, in plain terms</h3><p>High: official and unchallenged, or verified by 10+ students. Medium: verified by 5 to 9, or official but contradicted. Low: unverified, so check before you rely on it.</p></div>
+      <div><h3>Answers stay specific</h3><p>Every answer shows a location, the claim, how many students agree, when it was last verified and a confidence level, so you know what to expect before you walk across campus.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="board">
+  <div class="wrap">
+    <h2>Student reports</h2>
+    <p class="kicker">Everything students have added. Confirm what you know is right, dispute what isn't. One vote per report per person.</p>
+    <div class="board">
+      <div>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search reports" aria-label="Search reports">
+          <select id="topicFilter" aria-label="Filter by topic"></select>
+          <div class="seg" id="tierFilter" role="group" aria-label="Filter by trust level">
+            <button type="button" data-t="all" aria-pressed="true">All</button>
+            <button type="button" data-t="verified" aria-pressed="false">Verified</button>
+            <button type="button" data-t="unverified" aria-pressed="false">Unverified</button>
+            <button type="button" data-t="disputed" aria-pressed="false">Disputed</button>
+          </div>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+
+      <aside class="form" id="add">
+        <h3>Add what you know</h3>
+        <p class="hint" style="margin-top:6px">Your report starts as Unverified. It becomes Community verified once enough classmates confirm it.</p>
+        <form id="tipForm">
+          <label>Topic<select id="fTopic" required></select></label>
+          <label>Where on campus<input id="fPlace" maxlength="80" placeholder="e.g. Library, Level 1 printing room"></label>
+          <label>What you found out<textarea id="fClaim" required minlength="12" maxlength="280" placeholder="e.g. The printing room closes at 9 PM on weekends."></textarea><span class="hint" id="count">0 / 280</span></label>
+          <label class="row"><input type="checkbox" id="fConflict"> This contradicts the official answer</label>
+          <label>Your name or initials (optional)<input id="fName" maxlength="40" placeholder="Anonymous student"></label>
+          <button class="btn" type="submit">Submit report</button>
+        </form>
+        <label class="toggle"><input type="checkbox" id="demo"> Pitch demo mode: every vote click counts as a different student</label>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b style="font:800 20px Sora,sans-serif">CampusLoop</b>
+    <p>All places, hours and reports here are sample data for a demo campus. Votes and reports are saved in this browser only; a shared database would make them visible to every student.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="ping" id="ping" role="alert" aria-live="assertive"></div>
+
+<script>
+{
+/* ---------- Knowledge base (sample data) ---------- */
+const TOPICS = {
+  printing:'Printing', study:'Study spaces', food:'Food & dining', prayer:'Prayer rooms',
+  parking:'Parking & transport', sports:'Sports & gym', wifi:'Wi-Fi & IT', health:'Health & counselling',
+  admin:'Student services', clubs:'Clubs & events', housing:'Housing'
+};
+
+/* Words that point to each topic. The assistant maps a question to a topic through these. */
+const KEYWORDS = {
+  printing:'print printing printer printers photocopy copy scan scanner documents document',
+  study:'study quiet silent library revise revision desk outlet outlets plug books focus',
+  food:'food eat eating lunch dinner breakfast cafe cafeteria canteen halal coffee hungry microwave meal snack late',
+  prayer:'pray prayer surau musolla musalla mosque solat salah jumuah jummah friday wudu ablution',
+  parking:'park parking car lot permit shuttle bus transport drive motorbike',
+  sports:'gym sport sports pool swim workout exercise fitness court',
+  wifi:'wifi wi-fi internet network eduroam laptop password connect it',
+  health:'health doctor clinic sick nurse medical counselling counseling stress mental therapy',
+  admin:'registrar enrol enroll enrolment transcript id card fees student services office',
+  clubs:'club clubs society societies event events volunteer',
+  housing:'housing hostel dorm residence accommodation laundry room'
+};
+
+const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+/* src: official = from university documentation; student = submitted by a student */
+const SEED = [
+  {id:'o-print', src:'official', topic:'printing', place:'Library, Level 1 printing room', claim:'Open 8 AM to 10 PM every day. Pay with your student ID card; top up at the kiosk by the door.', agree:14, dispute:1, last:day(1), doc:'Library services guide'},
+  {id:'s-print-wknd', src:'student', topic:'printing', place:'Library, Level 1 printing room', claim:'The printing room closes at 9 PM on weekends, not 10 PM.', agree:2, dispute:0, last:day(0), conflict:'o-print', by:'Aisyah R.', tags:'weekend saturday sunday night late close closes'},
+  {id:'s-print-b1', src:'student', topic:'printing', place:'Engineering Block, B1 corridor', claim:'The two printers in the Engineering basement work until midnight and almost never have a queue.', agree:9, dispute:1, last:day(3), by:'Daniel T.', tags:'late night after midnight evening'},
+
+  {id:'o-study', src:'official', topic:'study', place:'Main Library, Levels 2 to 4', claim:'Open 8 AM to midnight on weekdays and 9 AM to 9 PM on weekends. Open 24 hours during exam weeks. Group rooms are booked online.', agree:11, dispute:0, last:day(2), doc:'Library opening hours'},
+  {id:'s-study-l4', src:'student', topic:'study', place:'Main Library, Level 4', claim:'Level 4 is the real silent floor and has a power socket at every desk. Level 2 gets noisy after 6 PM.', agree:15, dispute:1, last:day(1), by:'Mei Ling', tags:'quiet silent socket power charge'},
+
+  {id:'o-food', src:'official', topic:'food', place:'Student Hub, Ground floor food court', claim:'The food court is open 7:30 AM to 9 PM on weekdays. All outlets are halal certified.', agree:8, dispute:0, last:day(4), doc:'Campus dining page'},
+  {id:'s-food-late', src:'student', topic:'food', place:'Student Hub, Level 1 café', claim:'The café upstairs in the Student Hub keeps serving hot halal food until 11 PM, even after the food court closes.', agree:6, dispute:1, last:day(2), by:'Haziq', tags:'late night after evening dinner'},
+  {id:'s-microwave', src:'student', topic:'food', place:'Student Hub, Ground floor beside the lifts', claim:'There are three free microwaves beside the lifts for heating up food you bring from home.', agree:7, dispute:0, last:day(5), by:'Priya', tags:'microwave heat bring home lunch'},
+
+  {id:'o-prayer', src:'official', topic:'prayer', place:'Block C, Level 2 surau', claim:'Separate prayer rooms for men and women with ablution areas. Open from Subuh to Isyak daily.', agree:10, dispute:0, last:day(1), doc:'Student facilities map', room:'blkC'},
+  {id:'s-prayer-b3', src:'student', topic:'prayer', place:'Block E, Level 3 musolla', claim:'The small musolla on Block E Level 3 is much less crowded than the main surau, especially for Zohor.', agree:8, dispute:0, last:day(2), by:'Faris', tags:'crowded quiet zohor empty', room:'blkE'},
+  {id:'s-masjid', src:'student', topic:'prayer', place:'Masjid outside the main gate', claim:'The masjid just outside the main gate holds Jumuah at 1:15 PM and is about a 6 minute walk from the Student Hub.', agree:3, dispute:0, last:day(1), by:'Umar', tags:'masjid mosque jumuah friday', room:'masjid'},
+
+  {id:'o-park', src:'official', topic:'parking', place:'Car Park C, beside the Sports Centre', claim:'A student parking permit is required Monday to Saturday. Parking is free on Sundays and public holidays.', agree:5, dispute:1, last:day(9), doc:'Parking regulations'},
+  {id:'s-park-wknd', src:'student', topic:'parking', place:'Car Park C', claim:'Car Park C is free all weekend, Saturday included.', agree:2, dispute:7, last:day(6), conflict:'o-park', by:'Anonymous student', tags:'free weekend saturday sunday'},
+  {id:'s-shuttle', src:'student', topic:'parking', place:'Main gate shuttle stop', claim:'The shuttle to the train station runs every 15 minutes at peak times but only every 40 minutes after 7 PM.', agree:4, dispute:0, last:day(3), by:'Kavin', tags:'shuttle bus train station night evening'},
+
+  {id:'o-gym', src:'official', topic:'sports', place:'Sports Centre', claim:'The gym is open 7 AM to 10 PM with a student ID. The pool closes at 8 PM.', agree:6, dispute:0, last:day(7), doc:'Sports Centre rules'},
+  {id:'s-gym-am', src:'student', topic:'sports', place:'Sports Centre gym', claim:'The gym is almost empty before 8 AM and after 9 PM. Avoid 5 PM to 7 PM.', agree:11, dispute:0, last:day(1), by:'Jason', tags:'busy crowded empty quiet best time'},
+
+  {id:'o-wifi', src:'official', topic:'wifi', place:'Whole campus', claim:'Connect to eduroam with your student email and password. The IT Help Desk is in the Library, Level 1.', agree:7, dispute:0, last:day(6), doc:'IT services guide'},
+  {id:'s-wifi-laundry', src:'student', topic:'wifi', place:'Residence laundry room', claim:'Wi-Fi drops completely in the residence laundry room; the guest network works better there.', agree:3, dispute:1, last:day(2), by:'Nur', tags:'drops slow laundry hostel'},
+
+  {id:'o-health', src:'official', topic:'health', place:'Wellness Centre, Block B Ground floor', claim:'Free GP consultations and counselling for students. Book online; walk-in hours are 9 AM to 12 PM.', agree:5, dispute:0, last:day(8), doc:'Wellness Centre page'},
+  {id:'s-health-early', src:'student', topic:'health', place:'Wellness Centre', claim:'Walk-in slots usually run out by 10 AM. Arrive before 9 to be seen the same morning.', agree:4, dispute:0, last:day(1), by:'Sarah', tags:'walk-in queue early morning'},
+
+  {id:'o-admin', src:'official', topic:'admin', place:'Student Services Centre, Block A Level 1', claim:'Transcripts, enrolment letters and replacement ID cards. Open 9 AM to 5 PM on weekdays.', agree:4, dispute:0, last:day(10), doc:'Student Services page'},
+  {id:'o-clubs', src:'official', topic:'clubs', place:'Student Hub, Level 2', claim:'The Clubs and Societies office lists every club. The clubs fair runs in the first two weeks of each semester.', agree:3, dispute:0, last:day(12), doc:'Student life handbook'},
+  {id:'o-housing', src:'official', topic:'housing', place:'Residence Office, Residence Block 1', claim:'Room changes and maintenance requests go through the residence portal. The office is open 9 AM to 6 PM.', agree:3, dispute:0, last:day(11), doc:'Residence handbook'}
+];
+
+/* ---------- Saved state (this browser only) ---------- */
+const LS = 'campusloop.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){}
+const added = saved.added || [];          // reports submitted in this browser
+const myVotes = saved.votes || {};       // id -> 1 (confirm) | -1 (dispute)
+const extra = saved.extra || {};         // demo-mode votes: id -> {agree, dispute, last}
+function persist(){ try{ localStorage.setItem(LS, JSON.stringify({added, votes:myVotes, extra, voteDays:saved.voteDays})); }catch(e){} }
+
+const all = () => [...SEED, ...added];
+const byId = id => all().find(k => k.id === id);
+
+/* counts include this browser's vote and any demo votes */
+function counts(k){
+  const v = myVotes[k.id] || 0, x = extra[k.id] || {};
+  return {
+    agree: k.agree + (v === 1 ? 1 : 0) + (x.agree || 0),
+    dispute: k.dispute + (v === -1 ? 1 : 0) + (x.dispute || 0),
+    last: [k.last, x.last, v === 1 ? saved.voteDays?.[k.id] : null].filter(Boolean).sort().pop()
+  };
+}
+
+/* ---------- Trust rules ---------- */
+function tier(k){
+  if (k.src === 'official') return 'official';
+  const c = counts(k), n = c.agree + c.dispute;
+  return c.agree >= 5 && c.agree / n >= 0.8 ? 'verified' : 'unverified';
+}
+function disputed(k){
+  if (k.src === 'official') return false;
+  const c = counts(k), n = c.agree + c.dispute;
+  return c.dispute >= 3 && c.dispute / n >= 0.6;
+}
+/* a verified student report that contradicts this official answer */
+const challengers = k => all().filter(s => s.conflict === k.id && tier(s) === 'verified');
+function confidence(k){
+  const t = tier(k), c = counts(k);
+  if (t === 'official') return challengers(k).length ? 'Medium' : 'High';
+  if (t === 'verified') return c.agree >= 10 ? 'High' : 'Medium';
+  return 'Low';
+}
+const LABEL = {official:'Official', verified:'Community verified', unverified:'Unverified'};
+
+/* ---------- Search: question -> topic -> ranked claims ---------- */
+const STOP = new Set('a an the is are was were be to of in on at for from by with and or i me my we you can could do does did how what where when which who why it its there this that any some get go find near nearest best after before am pm about open opens still'.split(' '));
+const norm = w => w.replace(/'s$/,'').replace(/(ies)$/,'y').replace(/([^s])s$/,'$1');
+const words = s => String(s).toLowerCase().replace(/[^a-z0-9\- ]+/g,' ').split(/\s+/).filter(w => w && !STOP.has(w)).map(norm);
+const KW = Object.fromEntries(Object.entries(KEYWORDS).map(([t, s]) => [t, new Set(words(s))]));
+
+function search(q){
+  const qw = words(q);
+  if (!qw.length) return null;
+  const score = {};
+  for (const t in KW) score[t] = qw.filter(w => KW[t].has(w)).length * 3;
+  const match = k => { const kw = new Set(words(k.claim + ' ' + k.place + ' ' + (k.tags || ''))); return qw.filter(w => kw.has(w)).length; };
+  for (const k of all()) score[k.topic] += match(k);
+  const topic = Object.keys(score).sort((a, b) => score[b] - score[a])[0];
+  if (!score[topic]) return null;
+
+  const items = all().filter(k => k.topic === topic).map(k => ({k, m: match(k)}));
+  const rank = {official:0, verified:1, unverified:2};
+  const official = items.find(i => i.k.src === 'official')?.k;
+  const students = items.filter(i => i.k.src === 'student')
+    .sort((a, b) => (b.m - a.m) || (rank[tier(a.k)] - rank[tier(b.k)]) || (counts(b.k).agree - counts(a.k).agree));
+
+  // A strongly matching verified report can lead (e.g. "late night food"), but never a contradicting one.
+  let primary = official;
+  const lead = students.find(i => tier(i.k) === 'verified' && !i.k.conflict && i.m >= 2);
+  if (!primary || (lead && lead.m > (items.find(i => i.k === official)?.m || 0) + 1)) primary = lead?.k || students[0]?.k;
+
+  const others = items.filter(i => i.k !== primary && (i.k.src === 'official' || !disputed(i.k) || i.m > 0))
+    .sort((a, b) => (b.m - a.m) || (rank[tier(a.k)] - rank[tier(b.k)]))
+    .slice(0, 3).map(i => i.k);
+  return {topic, primary, others};
+}
+
+/* ---------- Rendering helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ago(d){
+  if (!d) return 'never';
+  const [y, m, dd] = d.split('-').map(Number);
+  const n = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(y, m - 1, dd)) / 864e5);
+  return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 14 ? n + ' days ago' : new Date(y, m - 1, dd).toLocaleDateString(undefined, {day:'numeric', month:'short'});
+}
+const badge = k => {
+  const t = tier(k);
+  let b = `<span class="badge ${t}">${LABEL[t]}</span>`;
+  if (disputed(k)) b += ` <span class="badge disputed">Disputed</span>`;
+  else if (k.conflict) b += ` <span class="badge conflict">Contradicts official</span>`;
+  return b;
+};
+const meter = c => `<span class="conf"><span class="meter ${c}" aria-hidden="true"><i></i><i></i><i></i></span>${c}</span>`;
+
+function voteRow(k){
+  if (k.mine && !demoOn()) return `<div class="votes"><small>Your report. Classmates will confirm it.</small></div>`;
+  const v = demoOn() ? 0 : (myVotes[k.id] || 0), c = counts(k);
+  return `<div class="votes">
+    <button class="vote up" data-vote="1" data-id="${esc(k.id)}" aria-pressed="${v === 1}">✓ Confirm · ${c.agree}</button>
+    <button class="vote down" data-vote="-1" data-id="${esc(k.id)}" aria-pressed="${v === -1}">✗ Dispute · ${c.dispute}</button>
+    <small>${k.src === 'official' ? 'Still accurate?' : 'Been there?'}</small>
+  </div>`;
+}
+
+function answerCard(k, primary){
+  const t = tier(k), c = counts(k), conf = confidence(k);
+  let warn = '';
+  if (t === 'official' && challengers(k).length) warn = `<div class="warn">Students have verified a report that contradicts this: “${esc(challengers(k)[0].claim)}” It may be out of date.</div>`;
+  else if (disputed(k)) warn = `<div class="warn">Most students who checked say this is wrong. Do not rely on it.</div>`;
+  else if (k.conflict && t !== 'verified') warn = `<div class="warn">This contradicts the official answer. It will not replace it unless enough students confirm it.</div>`;
+  else if (t === 'unverified') warn = `<div class="warn">Only reported by one student so far. Check before you rely on it.</div>`;
+  return `<div class="ans ${primary ? 'primary ' : ''}${t}">
+    <div>${badge(k)}</div>
+    <dl class="facts">
+      <dt>Location</dt><dd>${esc(k.place || 'Not given')}</dd>
+      <dt>Answer</dt><dd class="claim">${esc(k.claim)}</dd>
+      <dt>Source</dt><dd>${k.src === 'official' ? esc(k.doc) : 'Student report' + (k.by ? ' by ' + esc(k.by) : '')}</dd>
+      <dt>Confirmation</dt><dd>${c.agree} student${c.agree === 1 ? '' : 's'} agree${c.agree === 1 ? 's' : ''}${c.dispute ? ', ' + c.dispute + ' dispute' : ''}</dd>
+      <dt>Last verified</dt><dd>${ago(c.last)}</dd>
+      <dt>Confidence</dt><dd>${meter(conf)}</dd>
+    </dl>${warn}${k.room ? `<button class="link" data-route="${esc(k.room)}">Show walking route on the map</button>` : ''}${voteRow(k)}
+  </div>`;
+}
+
+function botReply(q){
+  const lq = q.toLowerCase();
+  if (/(time|waktu|when|what time|next|schedule|jadual)/.test(lq) && /(pray|solat|salah|subuh|fajr|zohor|zuhur|dhuhr|asar|asr|maghrib|isyak|isha)/.test(lq)) {
+    const t = todayTimes(), nx = nextPrayer();
+    return `<div class="bubble">Today's prayer times on campus: ${PRAYERS.map(p => `${p.name} <b>${fmt(t[p.id])}</b>`).join(' · ')}.<br>Next is <b>${nx.name}</b> at ${fmt(nx.at)}, in ${countdown(nx.mins)}.
+      <br><button class="link" data-route="nearest">Directions to the nearest prayer space</button> · <button class="link" data-go="prayer">Turn on reminders</button></div>`;
+  }
+  const r = search(q);
+  if (!r) return `<div class="bubble">I don't have anything on that yet. If you know the answer from experience, add it and other students can confirm it.
+    <br><button class="link" data-add="" data-claim="${esc(q)}">Add a report about this</button></div>`;
+  const t = tier(r.primary);
+  const intro = t === 'official' ? `Here's the official answer for <b>${esc(TOPICS[r.topic])}</b>, with what students say about it.`
+    : `There's no official answer for this, but students have reported it.`;
+  return `<div class="bubble">${intro}</div>${answerCard(r.primary, true)}
+    ${r.others.length ? `<div class="sub">Also reported by students</div>${r.others.map(k => answerCard(k, false)).join('')}` : ''}
+    <button class="link" data-add="${esc(r.topic)}">Know something different? Add a report</button>`;
+}
+
+/* ---------- Chat ---------- */
+let chat = [];
+const log = document.getElementById('log');
+const SUGGEST = ['Where can I print documents after 8 PM?', 'When is the next prayer?', 'Where can I study quietly?', 'Is there a less crowded prayer room?', 'Is parking free on weekends?', 'Where can I get food late at night?'];
+
+function renderChat(){
+  log.innerHTML = `<div class="msg bot"><div class="bubble">Hi! Ask me anything about campus. I'll tell you what's official, what students have confirmed, and what's still unverified.</div></div>`
+    + chat.map(m => m.me ? `<div class="msg me">${esc(m.text)}</div>` : `<div class="msg bot">${m.pending ? '<div class="bubble typing"><i></i><i></i><i></i></div>' : botReply(m.q)}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+function ask(q){
+  q = q.trim(); if (!q) return;
+  chat.push({me:true, text:q}, {q, pending:true});
+  renderChat(); snap();
+  setTimeout(() => { chat[chat.length - 1].pending = false; renderChat(); snap(); }, 550);
+}
+document.getElementById('chips').innerHTML = SUGGEST.map(s => `<button class="chip" type="button">${esc(s)}</button>`).join('');
+document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) ask(b.textContent); });
+document.getElementById('askForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('q'); ask(i.value); i.value = ''; snap(); });
+
+/* ---------- Board ---------- */
+const cards = document.getElementById('cards');
+let tierF = 'all';
+const topicSel = document.getElementById('topicFilter'), fTopic = document.getElementById('fTopic');
+topicSel.innerHTML = '<option value="">All topics</option>' + Object.entries(TOPICS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+fTopic.innerHTML = Object.entries(TOPICS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+
+function boardRows(){
+  const s = document.getElementById('search').value.toLowerCase().trim(), tp = topicSel.value;
+  return all().filter(k => k.src === 'student')
+    .filter(k => !tp || k.topic === tp)
+    .filter(k => !s || (k.claim + ' ' + k.place + ' ' + TOPICS[k.topic]).toLowerCase().includes(s))
+    .filter(k => tierF === 'all' || (tierF === 'disputed' ? disputed(k) : tierF === 'unverified' ? tier(k) === 'unverified' && !disputed(k) : tier(k) === tierF))
+    .sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || String(counts(b).last).localeCompare(String(counts(a).last)) || counts(b).agree - counts(a).agree);
+}
+function renderBoard(){
+  const rows = boardRows();
+  cards.innerHTML = rows.length ? rows.map(k => {
+    const c = counts(k), n = c.agree + c.dispute, pct = n ? Math.round(c.agree / n * 100) : 0;
+    return `<article class="card" id="r-${esc(k.id)}">
+      <div class="top">${badge(k)}<span class="topic">${esc(TOPICS[k.topic])}</span></div>
+      <p>${esc(k.claim)}</p>
+      <div class="where">${esc(k.place || 'Location not given')}</div>
+      <div class="bar" title="${pct}% agree"><i style="width:${pct}%"></i></div>
+      <div class="meta">${n ? pct + '% of ' + n + ' agree' : 'No votes yet'} · Last verified ${ago(c.last).toLowerCase()} · ${esc(k.by || 'Anonymous student')}</div>
+      ${voteRow(k)}
+    </article>`;
+  }).join('') : '<p class="empty">No reports match. Try another filter, or add one.</p>';
+}
+function renderStats(){
+  const st = all().filter(k => k.src === 'student');
+  const votes = all().reduce((a, k) => { const c = counts(k); return a + c.agree + c.dispute; }, 0);
+  document.getElementById('stats').innerHTML =
+    `<div><b>${all().filter(k => k.src === 'official').length}</b><span>official answers</span></div>
+     <div><b>${st.filter(k => tier(k) === 'verified').length}</b><span>community verified</span></div>
+     <div><b>${st.filter(k => tier(k) === 'unverified').length}</b><span>awaiting checks</span></div>
+     <div><b>${votes}</b><span>student votes</span></div>`;
+}
+function renderAll(){ renderChat(); renderBoard(); renderStats(); renderMap(); }
+
+document.getElementById('search').addEventListener('input', renderBoard);
+topicSel.addEventListener('change', renderBoard);
+document.getElementById('tierFilter').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tierF = b.dataset.t;
+  for (const x of e.currentTarget.children) x.setAttribute('aria-pressed', x === b);
+  renderBoard();
+});
+
+/* ---------- Voting ---------- */
+const demoOn = () => document.getElementById('demo').checked;
+document.getElementById('demo').addEventListener('change', renderAll);
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vote]');
+  if (b) {
+    const id = b.dataset.id, v = +b.dataset.vote, k = byId(id); if (!k) return;
+    const before = tier(k) + disputed(k);
+    if (demoOn()) {
+      const x = extra[id] = extra[id] || {agree:0, dispute:0};
+      v === 1 ? x.agree++ : x.dispute++;
+      if (v === 1) x.last = ymd(new Date());
+    } else {
+      myVotes[id] = myVotes[id] === v ? 0 : v;
+      saved.voteDays = saved.voteDays || {};
+      if (myVotes[id] === 1) saved.voteDays[id] = ymd(new Date());
+      if (!myVotes[id]) delete myVotes[id];
+    }
+    persist();
+    const after = tier(k) + disputed(k);
+    const keep = log.scrollTop;
+    renderAll(); log.scrollTop = keep;
+    if (after !== before) toast(disputed(k) ? 'Now marked as disputed and hidden from answers.' : tier(k) === 'verified' ? 'Promoted to Community verified.' : 'Moved back to Unverified.');
+    else toast(v === 1 ? 'Thanks for confirming.' : 'Thanks, your dispute was counted.');
+    return;
+  }
+  const a = e.target.closest('[data-add]');
+  if (a) {
+    if (a.dataset.add) fTopic.value = a.dataset.add;
+    if (a.dataset.claim) { document.getElementById('fClaim').value = ''; document.getElementById('fClaim').placeholder = 'About: ' + a.dataset.claim; }
+    document.getElementById('add').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    setTimeout(() => document.getElementById('fClaim').focus({preventScroll:true}), 400);
+  }
+});
+
+/* ---------- Submitting a report ---------- */
+const claimEl = document.getElementById('fClaim');
+claimEl.addEventListener('input', () => document.getElementById('count').textContent = claimEl.value.length + ' / 280');
+document.getElementById('tipForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const topic = fTopic.value, claim = claimEl.value.trim();
+  if (claim.length < 12) { toast('Please add a little more detail.'); return; }
+  const off = SEED.find(k => k.topic === topic && k.src === 'official');
+  added.unshift({
+    id: 'u-' + Date.now(), src:'student', topic, claim, mine:true,
+    place: document.getElementById('fPlace').value.trim(),
+    by: document.getElementById('fName').value.trim() || 'Anonymous student',
+    agree:0, dispute:0, last:ymd(new Date()),
+    conflict: document.getElementById('fConflict').checked && off ? off.id : undefined
+  });
+  persist();
+  e.target.reset(); claimEl.placeholder = 'e.g. The printing room closes at 9 PM on weekends.';
+  document.getElementById('count').textContent = '0 / 280';
+  tierF = 'all'; for (const x of document.getElementById('tierFilter').children) x.setAttribute('aria-pressed', x.dataset.t === 'all');
+  topicSel.value = ''; document.getElementById('search').value = '';
+  renderAll(); snap();
+  toast('Report added as Unverified. Classmates can now confirm it.');
+});
+
+/* ---------- Prayer times (calculated locally, no internet needed) ---------- */
+const CAMPUS = {lat:3.0670, lng:101.6040, tz:8};
+const PRAYERS = [{id:'subuh',name:'Subuh'},{id:'syuruk',name:'Syuruk',info:true},{id:'zohor',name:'Zohor'},{id:'asar',name:'Asar'},{id:'maghrib',name:'Maghrib'},{id:'isyak',name:'Isyak'}];
+function prayerTimes(y, m, d, {lat, lng, tz}){
+  const R = Math.PI / 180, sin = x => Math.sin(x*R), cos = x => Math.cos(x*R), tan = x => Math.tan(x*R);
+  const asin = x => Math.asin(x)/R, acos = x => Math.acos(x)/R, atan2 = (a, b) => Math.atan2(a, b)/R;
+  const fix = (a, b) => ((a % b) + b) % b;
+  if (m <= 2) { y--; m += 12; }
+  const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4);
+  const jd = Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + B - 1524.5 - lng/360;
+  const sun = t => { const D = jd + t - 2451545, g = fix(357.529 + 0.98560028*D, 360), q = fix(280.459 + 0.98564736*D, 360);
+    const L = fix(q + 1.915*sin(g) + 0.02*sin(2*g), 360), e = 23.439 - 0.00000036*D, ra = fix(atan2(cos(e)*sin(L), cos(L))/15, 24);
+    return {decl: asin(sin(e)*sin(L)), eqt: q/15 - ra}; };
+  const arc = (alt, t) => { const dc = sun(t).decl; return acos((sin(alt) - sin(dc)*sin(lat)) / (cos(dc)*cos(lat))) / 15; };
+  const asrAlt = t => Math.atan(1 / (1 + tan(Math.abs(lat - sun(t).decl)))) / R;   // Shafi'i: shadow = 1x object
+  const noon = fix(12 - sun(0.5).eqt, 24), base = tz - lng/15, ih = 1/60;          // 1 minute ihtiyat (safety margin)
+  const raw = {subuh: noon - arc(-18, 0.2) + ih, syuruk: noon - arc(-0.833, 0.25) - ih, zohor: noon + ih,
+               asar: noon + arc(asrAlt(0.6), 0.6) + ih, maghrib: noon + arc(-0.833, 0.75) + ih, isyak: noon + arc(-18, 0.8) + ih};
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round((v + base) * 60)])); // minutes after midnight
+}
+/* campus clock (Malaysia time, whatever the viewer's own time zone) */
+const campusNow = () => { const d = new Date(Date.now() + CAMPUS.tz * 36e5); return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1, d:d.getUTCDate(), mins:d.getUTCHours()*60 + d.getUTCMinutes() + d.getUTCSeconds()/60}; };
+const todayTimes = () => { const n = campusNow(); return prayerTimes(n.y, n.m, n.d, CAMPUS); };
+const fmt = m => { const h = Math.floor(m/60) % 24, mm = String(Math.round(m % 60)).padStart(2, '0'); return (h % 12 || 12) + ':' + mm + (h < 12 ? ' AM' : ' PM'); };
+const countdown = m => { m = Math.max(0, Math.ceil(m)); const h = Math.floor(m/60); return (h ? h + ' h ' : '') + (m % 60) + ' min'; };
+function nextPrayer(){
+  const t = todayTimes(), now = campusNow().mins;
+  for (const p of PRAYERS) if (!p.info && t[p.id] > now) return {...p, at:t[p.id], mins:t[p.id] - now};
+  const n = new Date(Date.now() + CAMPUS.tz*36e5 + 864e5), tm = prayerTimes(n.getUTCFullYear(), n.getUTCMonth()+1, n.getUTCDate(), CAMPUS);
+  return {...PRAYERS[0], at:tm.subuh, mins:tm.subuh + 1440 - now, tomorrow:true};
+}
+function renderPrayer(){
+  const t = todayTimes(), now = campusNow().mins, nx = nextPrayer();
+  document.getElementById('next').innerHTML = `<small>Next prayer${nx.tomorrow ? ' (tomorrow)' : ''}</small><b>${nx.name} · ${fmt(nx.at)}</b><small>in ${countdown(nx.mins)}</small>`;
+  document.getElementById('times').innerHTML = PRAYERS.map(p => `<li class="${!nx.tomorrow && p.id === nx.id ? 'now' : t[p.id] <= now ? 'past' : ''}"><span>${p.name}${p.info ? ' (sunrise)' : ''}</span><span>${fmt(t[p.id])}</span></li>`).join('');
+}
+
+/* ---------- Reminders ---------- */
+const rOn = document.getElementById('rOn'), rMin = document.getElementById('rMin');
+let audio, fired = {};
+try { const r = JSON.parse(localStorage.getItem(LS + '.remind')) || {}; rOn.checked = !!r.on; if (r.min != null) rMin.value = r.min; fired = r.fired || {}; } catch(e){}
+const saveRemind = () => { try { localStorage.setItem(LS + '.remind', JSON.stringify({on:rOn.checked, min:rMin.value, fired})); } catch(e){} };
+function chime(){
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880].forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + i*0.35;
+      o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
+      o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + 0.65); });
+  } catch(e){}
+}
+function ping(p, mins){
+  const near = nearestPrayer(), when = mins > 0.5 ? `in ${countdown(mins)}` : 'now';
+  const el = document.getElementById('ping');
+  el.innerHTML = `<b>${p.name} is ${when === 'now' ? 'starting now' : when} · ${fmt(p.at)}</b>
+    <span>Nearest prayer space: ${esc(ROOMS[near.id].name)}, about ${near.min} min walk from ${esc(NODES_LABEL(fromSel.value))}.</span>
+    <div class="votes"><button class="vote" data-route="nearest">Show route</button><button class="vote" id="pingX">Dismiss</button></div>`;
+  el.classList.add('on'); chime();
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 20000);
+  try { if (window.Notification?.permission === 'granted') new Notification(`${p.name} ${when === 'now' ? 'now' : when}`, {body:`Nearest: ${ROOMS[near.id].name}, ${near.min} min walk`}); } catch(e){}
+}
+document.getElementById('ping').addEventListener('click', e => { if (e.target.id === 'pingX' || e.target.closest('[data-route]')) document.getElementById('ping').classList.remove('on'); });
+rOn.addEventListener('change', async () => {
+  chime(); saveRemind();
+  if (rOn.checked) {
+    let note = 'Reminders on. You will get a banner and a chime while this page is open.';
+    try { if (window.Notification && Notification.permission === 'default') await Notification.requestPermission(); if (window.Notification?.permission === 'granted') note = 'Reminders on, including system notifications.'; } catch(e){}
+    document.getElementById('rNote').textContent = note; toast('Prayer reminders on.');
+  } else document.getElementById('rNote').textContent = 'Reminders work while this page is open in a tab.';
+});
+rMin.addEventListener('change', saveRemind);
+document.getElementById('rTest').addEventListener('click', () => { const nx = nextPrayer(); ping(nx, nx.mins); });
+function checkReminders(){
+  renderPrayer();
+  if (!rOn.checked) return;
+  const n = campusNow(), t = todayTimes(), before = +rMin.value, key = n.y + '-' + n.m + '-' + n.d;
+  for (const p of PRAYERS) {
+    if (p.info) continue;
+    const left = t[p.id] - n.mins, id = key + p.id;
+    if (left <= before && left > -2 && !fired[id]) { fired = {[id]:1, ...Object.fromEntries(Object.entries(fired).filter(([k]) => k.startsWith(key)))}; saveRemind(); ping({...p, at:t[p.id]}, left); }
+  }
+}
+setInterval(checkReminders, 15000);
+
+/* ---------- Campus map and walking routes (sample campus) ---------- */
+const M_PER_UNIT = 0.6, WALK_M_PER_MIN = 75;
+const BUILDINGS = [
+  {id:'lib',  name:'Main Library',        x:70,  y:50,  w:210, h:125, door:[180,175]},
+  {id:'eng',  name:'Engineering',    x:330, y:55,  w:170, h:105, door:[420,160]},
+  {id:'hub',  name:'Student Hub',          x:560, y:50,  w:200, h:125, door:[660,175]},
+  {id:'blkA', name:'Block A',  sub:'Student Services', x:70,  y:250, w:170, h:95, door:[180,250]},
+  {id:'blkB', name:'Block B',  sub:'Wellness Centre',  x:330, y:250, w:150, h:95, door:[420,250]},
+  {id:'blkC', name:'Block C',  sub:'Surau, Level 2',   x:500, y:250, w:140, h:95, door:[530,250], pray:true},
+  {id:'blkE', name:'Block E',  sub:'Musolla, Level 3', x:740, y:250, w:130, h:95, door:[800,250], pray:true},
+  {id:'res',  name:'Residences',           x:70,  y:420, w:220, h:110, door:[180,420]},
+  {id:'park', name:'Car Park C',           x:330, y:420, w:180, h:110, door:[420,420]},
+  {id:'sport',name:'Sports Centre',        x:560, y:420, w:200, h:110, door:[660,420]},
+  {id:'masjid',name:'Masjid',  sub:'Off campus', x:850, y:430, w:125, h:100, door:[900,430], pray:true}
+];
+const ROOMS = {
+  blkC:{name:'Block C surau (Level 2)', kb:'o-prayer', note:'Separate rooms for men and women, ablution areas'},
+  blkE:{name:'Block E musolla (Level 3)', kb:'s-prayer-b3', note:'Smaller and usually less crowded'},
+  masjid:{name:'Masjid outside the main gate', kb:'s-masjid', note:'Jumuah prayers on Fridays'}
+};
+/* walkway junctions */
+const J = {a1:[180,212], a2:[305,212], a3:[420,212], a4:[530,212], a5:[660,212], a6:[800,212], a7:[900,212],
+           b1:[180,385], b2:[305,385], b3:[420,385], b4:[530,385], b5:[660,385], b6:[800,385], b7:[900,385]};
+const EDGES = [['a1','a2'],['a2','a3'],['a3','a4'],['a4','a5'],['a5','a6'],['a6','a7'],
+               ['b1','b2'],['b2','b3'],['b3','b4'],['b4','b5'],['b5','b6'],['b6','b7'],
+               ['a2','b2'],['a4','b4'],['a6','b6'],['a7','b7']];
+const NODES = {...J};
+for (const b of BUILDINGS) {
+  NODES[b.id] = b.door;
+  const row = b.door[1] <= 250 ? 'a' : 'b';
+  const j = Object.keys(J).filter(k => k[0] === row).sort((p, q) => Math.abs(J[p][0] - b.door[0]) - Math.abs(J[q][0] - b.door[0]))[0];
+  EDGES.push([b.id, j]);
+}
+const dist = (p, q) => Math.hypot(NODES[p][0] - NODES[q][0], NODES[p][1] - NODES[q][1]);
+const ADJ = {};
+for (const [p, q] of EDGES) { (ADJ[p] = ADJ[p] || []).push(q); (ADJ[q] = ADJ[q] || []).push(p); }
+function route(from, to){                      // Dijkstra on the walkway graph
+  const D = {[from]:0}, prev = {}, todo = new Set(Object.keys(NODES));
+  while (todo.size) {
+    let u = null; for (const n of todo) if (D[n] != null && (u == null || D[n] < D[u])) u = n;
+    if (u == null || u === to) break;
+    todo.delete(u);
+    for (const v of ADJ[u] || []) { if (BUILDINGS.some(b => b.id === v) && v !== to) continue;   // don't walk through buildings
+      const nd = D[u] + dist(u, v); if (D[v] == null || nd < D[v]) { D[v] = nd; prev[v] = u; } }
+  }
+  const path = [to]; while (path[0] !== from && prev[path[0]]) path.unshift(prev[path[0]]);
+  const m = Math.round(D[to] * M_PER_UNIT);
+  return {path, m, min: Math.max(1, Math.round(m / WALK_M_PER_MIN))};
+}
+const NODES_LABEL = id => BUILDINGS.find(b => b.id === id)?.name || id;
+const nearestPrayer = () => Object.keys(ROOMS).map(id => ({id, ...route(fromSel.value, id)})).sort((a, b) => a.m - b.m)[0];
+
+function directions(path){
+  const pts = path.map(n => NODES[n]), steps = [];
+  const heading = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1]; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : (dy > 0 ? 'south' : 'north'); };
+  let segStart = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const last = i === pts.length - 1;
+    const turnHere = !last && heading(pts[i-1], pts[i]) !== heading(pts[i], pts[i+1]);
+    if (turnHere || last) {
+      let len = 0; for (let k = segStart; k < i; k++) len += Math.hypot(pts[k+1][0] - pts[k][0], pts[k+1][1] - pts[k][1]);
+      const h = heading(pts[segStart], pts[i]);
+      steps.push({h, m: Math.round(len * M_PER_UNIT / 5) * 5 || 5});
+      segStart = i;
+    }
+  }
+  const turn = (a, b) => { const o = ['north', 'east', 'south', 'west']; return (o.indexOf(b) - o.indexOf(a) + 4) % 4 === 1 ? 'right' : 'left'; };
+  return steps.map((s, i) => i === 0 ? `Leave ${esc(NODES_LABEL(path[0]))} heading ${s.h} for about ${s.m} m` : `Turn ${turn(steps[i-1].h, s.h)} and walk ${s.h} for about ${s.m} m`)
+    .concat(`Arrive at ${esc(ROOMS[path.at(-1)]?.name || NODES_LABEL(path.at(-1)))}`);
+}
+
+const fromSel = document.getElementById('from'), toSel = document.getElementById('to');
+fromSel.innerHTML = BUILDINGS.filter(b => b.id !== 'masjid').map(b => `<option value="${b.id}">${esc(b.name)}${b.sub ? ' (' + esc(b.sub) + ')' : ''}</option>`).join('');
+fromSel.value = 'hub';
+toSel.innerHTML = `<option value="nearest">Nearest prayer space</option>` + BUILDINGS.map(b => `<option value="${b.id}">${esc(b.name)}${b.sub ? ' (' + esc(b.sub) + ')' : ''}</option>`).join('');
+
+function renderMap(){
+  const from = fromSel.value, to = toSel.value === 'nearest' ? nearestPrayer().id : toSel.value;
+  const r = from === to ? {path:[from], m:0, min:0} : route(from, to);
+  const line = (p, q, c) => `<line class="${c}" x1="${NODES[p][0]}" y1="${NODES[p][1]}" x2="${NODES[q][0]}" y2="${NODES[q][1]}"/>`;
+  const svg = document.getElementById('map');
+  svg.innerHTML = `
+    <path class="road" d="M985 0 V560"/>
+    <text x="968" y="40" class="s" transform="rotate(90 968 40)">Main road</text>
+    ${EDGES.filter(([p, q]) => J[p] && J[q]).map(([p, q]) => line(p, q, 'walk')).join('')}
+    ${EDGES.filter(([p, q]) => !(J[p] && J[q])).map(([p, q]) => line(p, q, 'walk')).join('')}
+    ${BUILDINGS.map(b => `<g data-b="${b.id}"><rect class="b${b.pray ? ' pray' : ''}${b.id === from ? ' start' : ''}${b.id === to ? ' dest' : ''}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"><title>${esc(b.name)}</title></rect>
+      <text x="${b.x + 12}" y="${b.y + 28}">${b.pray ? '◆ ' : ''}${esc(b.name)}</text>${b.sub ? `<text class="s" x="${b.x + 12}" y="${b.y + 48}">${esc(b.sub)}</text>` : ''}</g>`).join('')}
+    ${r.path.length > 1 ? `<polyline class="route" points="${r.path.map(n => NODES[n].join(',')).join(' ')}"/>` : ''}
+    <circle cx="${NODES[from][0]}" cy="${NODES[from][1]}" r="11" fill="var(--blue)" stroke="#fff" stroke-width="4"/>
+    <text x="${NODES[from][0] + 14}" y="${NODES[from][1] - 12}" style="fill:var(--blue);font-weight:700">You</text>
+    <path d="M${NODES[to][0]} ${NODES[to][1]} l-11 -20 a12 12 0 1 1 22 0 z" fill="var(--coral)" stroke="#fff" stroke-width="2"/>
+    <text x="40" y="545" class="s">≈ 60 m</text><line x1="40" y1="530" x2="140" y2="530" stroke="var(--mute)" stroke-width="2"/>`;
+  document.getElementById('rsum').innerHTML = from === to ? '<span>You are already here.</span>'
+    : `<b>${r.min} min walk</b><span>${r.m} m to ${esc(ROOMS[to]?.name || NODES_LABEL(to))}</span>`;
+  document.getElementById('dirs').innerHTML = from === to ? '' : directions(r.path).map(s => `<li>${s}</li>`).join('');
+  const list = Object.keys(ROOMS).map(id => ({id, ...route(from, id)})).sort((a, b) => a.m - b.m);
+  document.getElementById('plist').innerHTML = list.map(x => { const k = byId(ROOMS[x.id].kb);
+    return `<div class="pitem${x.id === to ? ' on' : ''}"><div><b>${esc(ROOMS[x.id].name)}</b><small>${esc(ROOMS[x.id].note)} · ${x.min} min, ${x.m} m</small></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${k ? badge(k) : ''}<button class="vote" data-route="${x.id}">Route</button></div></div>`; }).join('');
+}
+fromSel.addEventListener('change', () => { renderMap(); saveMap(); });
+toSel.addEventListener('change', () => { renderMap(); saveMap(); });
+const saveMap = () => { try { localStorage.setItem(LS + '.map', JSON.stringify({from:fromSel.value, to:toSel.value})); } catch(e){} };
+try { const mp = JSON.parse(localStorage.getItem(LS + '.map')); if (mp) { fromSel.value = mp.from || 'hub'; toSel.value = mp.to || 'nearest'; } } catch(e){}
+document.getElementById('map').addEventListener('click', e => {
+  const g = e.target.closest('[data-b]'); if (!g || g.dataset.b === 'masjid') return;
+  fromSel.value = g.dataset.b; renderMap(); saveMap(); toast('Starting point set to ' + NODES_LABEL(g.dataset.b) + '.');
+});
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-route]'), g = e.target.closest('[data-go]');
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (r) { toSel.value = r.dataset.route; renderMap(); saveMap(); document.getElementById('map').scrollIntoView({behavior:smooth, block:'center'}); }
+  if (g) document.getElementById(g.dataset.go).scrollIntoView({behavior:smooth});
+});
+
+let tt;
+function toast(m){ const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* Markdown export of the full board */
+addEventListener('claude:export', e => e.detail?.setRows?.('#cards', all().filter(k => k.src === 'student').map(k => {
+  const c = counts(k); return {Status: LABEL[tier(k)] + (disputed(k) ? ' (disputed)' : ''), Topic: TOPICS[k.topic], Claim: k.claim, Location: k.place, Agree: c.agree, Dispute: c.dispute, 'Last verified': c.last, By: k.by};
+})));
+
+/* Keep the chat and the unsent draft across page reloads */
+const FIELDS = ['q', 'fTopic', 'fPlace', 'fClaim', 'fName'];
+function snap(){
+  window.claude?.hot?.snapshot?.(() => ({chat: chat.filter(m => !m.pending), draft: Object.fromEntries(FIELDS.map(i => [i, document.getElementById(i).value])), conflict: document.getElementById('fConflict').checked}));
+}
+document.addEventListener('input', snap, true);
+
+function start(d){
+  d = d || {};
+  chat = Array.isArray(d.chat) ? d.chat : [];
+  if (d.draft) for (const i of FIELDS) if (d.draft[i] != null) document.getElementById(i).value = d.draft[i];
+  if (d.conflict) document.getElementById('fConflict').checked = true;
+  document.getElementById('count').textContent = claimEl.value.length + ' / 280';
+  renderAll(); renderPrayer(); checkReminders(); snap();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
