@@ -16,7 +16,46 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site" id="site-header"></header>
 <main id="main">
-<section class="pagehead"><div class="wrap"><h1>Lost &amp; Found</h1><p class="kicker">Coming in the next update: a board of lost and found items with photos.</p></div></section>
+<section class="pagehead"><div class="wrap">
+  <h1>Lost &amp; Found</h1>
+  <p class="kicker">Lost something on campus, or picked something up? Post it here so its owner can find it. Sample posts are marked as demos.</p>
+</div></section>
+<section class="lf">
+  <div class="wrap">
+    <div class="board">
+      <div>
+        <div class="filters">
+          <input id="lfSearch" type="search" placeholder="Search items, places, descriptions" aria-label="Search lost and found">
+          <div class="seg" id="lfFilter" role="group" aria-label="Show lost or found items">
+            <button type="button" data-k="all" aria-pressed="true">All</button>
+            <button type="button" data-k="lost" aria-pressed="false">Lost</button>
+            <button type="button" data-k="found" aria-pressed="false">Found</button>
+          </div>
+        </div>
+        <p class="hint" id="lfCount" aria-live="polite"></p>
+        <div class="lfgrid" id="lfGrid"></div>
+      </div>
+      <aside class="form" id="post">
+        <h3>Post an item</h3>
+        <p class="hint" style="margin-top:6px">Saved in this browser only for the demo. Don't include phone numbers or student ID numbers in the description.</p>
+        <form id="lfForm" novalidate>
+          <label>Item name<input id="lName" required maxlength="60" placeholder="e.g. Black umbrella"></label>
+          <fieldset class="radios"><legend>Category</legend>
+            <label class="row"><input type="radio" name="lKind" value="lost" checked> I lost it</label>
+            <label class="row"><input type="radio" name="lKind" value="found"> I found it</label>
+          </fieldset>
+          <label>Location<input id="lPlace" required maxlength="80" placeholder="e.g. Library, Level G"></label>
+          <label>Date &amp; time<input id="lWhen" type="datetime-local" required></label>
+          <label>Description<textarea id="lDesc" maxlength="300" placeholder="Colour, brand, anything that helps the owner recognise it"></textarea></label>
+          <label>Photo (optional)<input id="lPhoto" type="file" accept="image/*"><span class="hint">Resized to 800 px and compressed before saving.</span></label>
+          <div class="preview" id="lPreview" hidden><img id="lPrevImg" alt="Preview of the photo you chose"><button type="button" class="link" id="lClear">Remove photo</button></div>
+          <p class="formerr" id="lErr" role="alert"></p>
+          <button class="btn" type="submit">Post item</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
 </main>
 <footer id="site-footer"></footer>
 <script src="data.js"></script>
