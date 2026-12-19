@@ -2,29 +2,101 @@
 
 A campus assistant for Sunway University that answers questions about facilities, locations, services and student life. What sets it apart: students add what they know from experience, and classmates confirm or dispute it, so the knowledge base stays current.
 
-Built for The Confident Muslim hackathon (Sunway University, 19 December 2026), Track 3: Bring Your Own Idea.
+Built for The Confident Muslim hackathon (Sunway University, 19 December 2026), Track 3: Bring Your Own Idea. CampusLoop is a student project, not an official Sunway service.
 
 ## How to run
 
-Open `index.html` in a browser. It is one file with no build step and no dependencies beyond a Google Font.
+Plain HTML, CSS and JavaScript with no build step. Serve the folder and open `index.html`:
+
+```bash
+python3 -m http.server 8000
+```
+
+Opening `index.html` straight from disk also works. The only outside requests are Google Fonts (Archivo, and Amiri for Arabic).
+
+## Pages
+
+| Page | What it does |
+| --- | --- |
+| `index.html` | The campus assistant chat. Answers show as compact cards (a status line, when and where); tap one for the source, confirmations, freshness and confidence. The four trust tiers are summarised under the question box, with a "How it works" expander. |
+| `reports.html` | Every student report, with Confirm and Dispute votes, filters (topic, tier, "May be outdated") and the "Add what you know" form, with the tier summary beside it. |
+| `events-map.html` | The society events calendar from Sunway's public listings, and the 2D campus map with walking directions to the nearest prayer space. |
+| `lostfound.html` | Lost & Found: a grid of posts, a Lost / Found filter, search, and a form with a photo upload and preview. |
+| `duas.html` | Duas & Sunnahs for Salah, Exams & Studying, Daily Life, Travel and Food: Arabic, transliteration, translation, source and a copy button. |
+
+Every page shares the header (top nav on desktop, a slide-out drawer on phones and tablets), the prayer-times pop-up with notifications, the light/dark toggle and the footer.
 
 ## Features
 
-- **Campus assistant**: answers show as cards with a status line, when and where. Tap a card for the full answer, source, confirmations, last verified date and confidence.
-- **Three kinds of knowledge**: Official (from Sunway's own pages, linked), Community verified (5+ confirmations at 80% agreement) and Unverified. Popularity never overwrites an official answer; a verified contradiction flags it instead.
-- **Student reports**: submit, confirm or dispute. Heavily disputed reports drop out of answers.
-- **Society events calendar**: from Sunway's public listings, with source links. Students can add events, which start as Unverified.
-- **Prayer times**: a header pop-up with today's times (Bandar Sunway, JAKIM-style angles) and notifications before each prayer.
-- **Find your way**: a 2D campus map with walking directions, defaulting to the nearest prayer space.
-- **Light and dark mode** in Sunway's navy and tangerine.
+- **Trust tiers.**
+  - **Official:** from Sunway's own pages, linked.
+  - **Community verified:** 5+ confirmations at 80% agreement.
+  - **Unverified:** one student's report.
+  - **Disputed:** 3+ disputes at 60% disagreement; hidden from answers.
 
-## Data
+  Popularity never overwrites an official answer. A verified report that contradicts it flags it and drops it to Medium confidence.
+- **Is this still true?** Every answer shows "Last confirmed X days ago · N votes". After `STALE_DAYS` (30) days with no confirmation it gets a **May be outdated** badge, and the buttons become "Still true" and "It changed".
+- **Prayer times:** calculated locally for Bandar Sunway with JAKIM-style angles, a reminder before each prayer (banner, chime and system notification), and a "nearest musolla" route.
+- **Campus map:** traced from the Sunway campus map. Routes follow walkways and never cut through buildings.
+- **Lost & Found:** photos are resized on a canvas to 800 px and compressed to JPEG (quality 0.7) before they are saved. A full browser storage gets a friendly message and nothing is lost.
+- **Duas & Sunnahs:** see the accuracy note below.
+- **Student email verification (demo):** posting a report, an event or a Lost & Found item asks for an `@imail.sunway.edu.my` address first. This is **demo verification, not secure yet**. See below.
+- **Design:**
+  - Navy and tangerine with an amber, coral and teal accent family, all as CSS variables in both themes.
+  - An original loop-and-sun logo.
+  - Scroll reveals and short hover/press states; all motion is off under `prefers-reduced-motion`.
+  - Text contrast passes WCAG AA (axe-core) in light and dark mode.
 
-Official answers and events come from Sunway's public pages, linked in the app; check them before relying on hours. Student reports and vote counts are demo samples. Votes and new reports are saved in the browser only; a shared database is the next step.
+## Files
+
+```
+index.html  reports.html  events-map.html  lostfound.html  duas.html
+style.css      shared styles, palette and both themes
+data.js        topics, official answers, sample reports, events
+app.js         shared shell (header, drawer, footer), theme, saved state, trust rules,
+               voting, cards, modal, walking graph, prayer times, demo verification, reveals
+home.js  reports.js  events-map.js  lostfound.js  duas.js   one script per page
+assets/        photos for the Lost & Found demo posts
+```
+
+## Data and storage
+
+Official answers and events come from Sunway's public pages, linked in the app; check them before relying on hours. Student reports, Lost & Found posts and vote counts are demo samples.
+
+Everything a user adds is saved in this browser only, under these localStorage keys:
+
+| Key | Holds |
+| --- | --- |
+| `campusloop.v1` | Reports, votes, demo votes, confirmations and events (schema 2). |
+| `campusloop.v1.lostfound` | Lost & Found posts, photos as data URLs. |
+| `campusloop.v1.remind` | Prayer reminder settings. |
+| `campusloop.v1.map` | Last start and destination on the map. |
+| `campusloop.v1.theme` | Light or dark. |
+| `campusloop.v1.verified` | The demo verification. |
+
+Saves from before schema 2 (dates stored as `YYYY-MM-DD` and a `voteDays` map) are migrated once to `lastConfirmedAt` timestamps, so earlier reports, votes and events still load. A shared database is the next step.
+
+## Demo verification is not security
+
+`verifyStudentEmail(email)` in `app.js` only checks that the address ends in `@` + `STUDENT_EMAIL_DOMAIN`, then remembers it in localStorage. A comment block there marks where the real flow goes: an emailed one-time code, or the university's SSO, with the server deciding who is verified and re-checking on every post.
+
+## Duas: accuracy note
+
+The duas and sunnahs are well-known texts from the Quran and the major hadith collections. None was written or paraphrased for this app. **Every entry should be checked against a printed mushaf or hadith collection before launch.** These are marked `// TODO: verify` in `duas.js`:
+
+- Rising from rukūʿ: Sahih al-Bukhari 789 (number)
+- Between the two prostrations: Sunan Ibn Majah 897 (number)
+- Siwāk with every prayer: Sahih al-Bukhari 887 (exact wording)
+- "Allāhumma lā sahla…": Sahih Ibn Hibban 974 (collection and number)
+- Stress and worry: Sahih al-Bukhari 6369 (order of al-bukhl and al-jubn)
+- After eating: Jamiʿ at-Tirmidhi 3458 and Sunan Abi Dawud 4023 (numbers)
 
 ## Pitch demo
 
-1. Ask "Is the library open late?" The official card says the Mezzanine is open until 3 AM; an unverified student report says 2 AM.
-2. Tick "Pitch demo mode" under the report form, then confirm that report three times. It becomes Community verified and the official answer drops to Medium confidence.
-3. Ask "Is parking free on weekends?" to show a disputed report.
-4. Hover the prayer pill in the header and press "Test it".
+1. On **Ask**, type "Is the library open late?" The official card says the Mezzanine is open until 3 AM; an unverified student report says 2 AM.
+2. Open **Reports**, tick "Pitch demo mode", then confirm the 2 AM report three times. It becomes Community verified, and the official answer drops to Medium confidence.
+3. Filter **May be outdated** and press "Still true" on one: the badge clears and it reads "Last confirmed today".
+4. Ask "Is parking free on weekends?" to show a disputed report.
+5. On **Lost & Found**, post an item with a photo. The demo email dialog appears first; use any `@imail.sunway.edu.my` address.
+6. On **Duas & Sunnahs**, pick Exams & Studying and copy a dua.
+7. Hover the prayer pill in the header and press "Test it".
