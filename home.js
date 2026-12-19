@@ -99,6 +99,7 @@ function renderStats(){
      <div><b>${votes}</b><span>student votes</span></div>`;
 }
 
+$('trustBox').innerHTML = trustSummary();
 pageRender = () => { const keep = log.scrollTop; renderChat(); log.scrollTop = keep; renderStats(); };
 const hot = hotKeep(['q'], () => ({chat: chat.filter(m => !m.pending)}));
 boot(d => {

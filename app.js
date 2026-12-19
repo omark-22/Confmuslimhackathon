@@ -101,12 +101,31 @@ matchMedia('(min-width:1181px)').addEventListener('change', e => { if (e.matches
 const LS = 'campusloop.v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){}
+/* Schema 2 stores lastConfirmedAt timestamps instead of "YYYY-MM-DD" day strings.
+   Older saves are migrated in place, once, so nothing a student added is lost. */
+const SCHEMA = 2;
+const dayToTs = d => { if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return null; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd, 12).getTime(); };
+function migrate(sv){
+  if ((sv.v || 1) >= SCHEMA) return false;
+  for (const k of [...(sv.added || []), ...(sv.events || [])]) {
+    if (k.lastConfirmedAt == null) k.lastConfirmedAt = dayToTs(k.last) ?? Date.now();
+    delete k.last;
+  }
+  for (const x of Object.values(sv.extra || {})) { if (x.last) { x.lastConfirmedAt = dayToTs(x.last); delete x.last; } }
+  sv.confirmedAt = sv.confirmedAt || {};
+  for (const [id, d] of Object.entries(sv.voteDays || {})) { const t = dayToTs(d); if (t) sv.confirmedAt[id] = t; }
+  delete sv.voteDays;
+  sv.v = SCHEMA;
+  return true;
+}
+const migrated = migrate(saved);
 const added = saved.added || [];          // reports submitted in this browser
 const myVotes = saved.votes || {};        // id -> 1 (confirm) | -1 (dispute)
-const extra = saved.extra || {};          // demo-mode votes: id -> {agree, dispute, last}
+const extra = saved.extra || {};          // demo-mode votes: id -> {agree, dispute, lastConfirmedAt}
 const addedEvents = saved.events || [];   // events added in this browser
+const confirmedAt = saved.confirmedAt || {}; // id -> when this browser last confirmed it
 function persist(){
-  try { localStorage.setItem(LS, JSON.stringify({added, votes:myVotes, extra, voteDays:saved.voteDays, events:addedEvents})); return true; }
+  try { localStorage.setItem(LS, JSON.stringify({v:SCHEMA, added, votes:myVotes, extra, confirmedAt, events:addedEvents})); return true; }
   catch(e){ toast('This browser\'s storage is full, so that change was not saved.'); return false; }
 }
 
@@ -120,9 +139,25 @@ function counts(k){
   return {
     agree: k.agree + (v === 1 ? 1 : 0) + (x.agree || 0),
     dispute: k.dispute + (v === -1 ? 1 : 0) + (x.dispute || 0),
-    last: [k.last, x.last, v === 1 ? saved.voteDays?.[k.id] : null].filter(Boolean).sort().pop()
+    lastConfirmedAt: Math.max(k.lastConfirmedAt || 0, x.lastConfirmedAt || 0, v === 1 ? confirmedAt[k.id] || 0 : 0) || null
   };
 }
+if (migrated) persist();
+
+/* ---------- "Is this still true?" ---------- */
+/* After this many days with no confirmation, an answer is flagged "May be outdated". */
+const STALE_DAYS = 30;
+const daysSince = ts => ts ? Math.max(0, Math.floor((Date.now() - ts) / 864e5)) : Infinity;
+const isStale = k => daysSince(counts(k).lastConfirmedAt) >= STALE_DAYS;
+function ago(ts){
+  const n = daysSince(ts);
+  return n === Infinity ? 'never' : n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago';
+}
+function confirmedLine(k){
+  const c = counts(k), n = c.agree + c.dispute;
+  return `Last confirmed ${ago(c.lastConfirmedAt)} · ${n} vote${n === 1 ? '' : 's'}`;
+}
+const staleBadge = k => isStale(k) ? ` <span class="badge stale">May be outdated</span>` : '';
 
 /* ---------- Trust rules ---------- */
 function tier(k){
@@ -146,18 +181,12 @@ function confidence(k){
 const LABEL = {official:'Official', verified:'Community verified', unverified:'Unverified'};
 
 /* ---------- Rendering helpers ---------- */
-function ago(d){
-  if (!d) return 'never';
-  const [y, m, dd] = d.split('-').map(Number);
-  const n = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(y, m - 1, dd)) / 864e5);
-  return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 14 ? n + ' days ago' : new Date(y, m - 1, dd).toLocaleDateString(undefined, {day:'numeric', month:'short'});
-}
 const badge = k => {
   const t = tier(k);
   let b = `<span class="badge ${t}">${LABEL[t]}</span>`;
   if (disputed(k)) b += ` <span class="badge disputed">Disputed</span>`;
   else if (k.conflict) b += ` <span class="badge conflict">Contradicts official</span>`;
-  return b;
+  return b + staleBadge(k);
 };
 const meter = c => `<span class="conf"><span class="meter ${c}" aria-hidden="true"><i></i><i></i><i></i></span>${c}</span>`;
 
@@ -166,11 +195,11 @@ const demoOn = () => { try { return sessionStorage.getItem(LS + '.demo') === '1'
 
 function voteRow(k){
   if (k.mine && !demoOn()) return `<div class="votes"><small>Your report. Classmates will confirm it.</small></div>`;
-  const v = demoOn() ? 0 : (myVotes[k.id] || 0), c = counts(k);
-  return `<div class="votes">
-    <button class="vote up" type="button" data-vote="1" data-id="${esc(k.id)}" aria-pressed="${v === 1}">Confirm · ${c.agree}</button>
-    <button class="vote down" type="button" data-vote="-1" data-id="${esc(k.id)}" aria-pressed="${v === -1}">Dispute · ${c.dispute}</button>
-    <small>${k.src === 'official' ? 'Still accurate?' : 'Been there?'}</small>
+  const v = demoOn() ? 0 : (myVotes[k.id] || 0), c = counts(k), stale = isStale(k);
+  return `${stale ? `<p class="recheck">Nobody has confirmed this for ${STALE_DAYS}+ days. Is this still true? If you have been there recently, tell us.</p>` : ''}<div class="votes">
+    <button class="vote up" type="button" data-vote="1" data-id="${esc(k.id)}" aria-pressed="${v === 1}">${stale ? 'Still true' : 'Confirm'} · ${c.agree}</button>
+    <button class="vote down" type="button" data-vote="-1" data-id="${esc(k.id)}" aria-pressed="${v === -1}">${stale ? 'It changed' : 'Dispute'} · ${c.dispute}</button>
+    <small>${stale ? '' : k.src === 'official' ? 'Is this still true?' : 'Been there?'}</small>
   </div>`;
 }
 
@@ -189,10 +218,33 @@ function answerCard(k, primary){
       <dt>Answer</dt><dd class="claim">${esc(k.claim)}</dd>
       <dt>Source</dt><dd>${k.src === 'official' ? (k.url ? `<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.doc)}</a>` : esc(k.doc)) : 'Student report' + (k.by ? ' by ' + esc(k.by) : '') + (k.sample ? ' (demo sample)' : '')}</dd>
       <dt>Confirmation</dt><dd>${c.agree} student${c.agree === 1 ? '' : 's'} agree${c.agree === 1 ? 's' : ''}${c.dispute ? ', ' + c.dispute + ' dispute' : ''}</dd>
-      <dt>Last verified</dt><dd>${ago(c.last)}</dd>
+      <dt>Freshness</dt><dd>${confirmedLine(k)}</dd>
       <dt>Confidence</dt><dd>${meter(conf)}</dd>
     </dl>${warn}${k.room ? `<button class="link" type="button" data-route="${esc(k.room)}">Show walking route on the map</button>` : ''}${voteRow(k)}
   </div>`;
+}
+
+/* ---------- The four trust tiers: short summary plus a "How it works" expander ---------- */
+function trustSummary(){
+  return `<div class="tiers" role="list">
+    <div class="tier official" role="listitem"><span class="ln"></span><b>Official</b><span>From Sunway's own pages, linked in each answer.</span></div>
+    <div class="tier verified" role="listitem"><span class="ln"></span><b>Community verified</b><span>Confirmed by 5+ students with 80% agreement.</span></div>
+    <div class="tier unverified" role="listitem"><span class="ln"></span><b>Unverified</b><span>One student's report, shown with a warning.</span></div>
+    <div class="tier disputed" role="listitem"><span class="ln"></span><b>Disputed</b><span>3+ disputes and 60% say it is wrong; hidden from answers.</span></div>
+  </div>
+  <details class="how">
+    <summary>How it works</summary>
+    <ol class="flow">
+      <li class="step" style="--c:var(--unv)"><b>Submitted</b><p>A student adds the place, the claim, and whether it contradicts the official answer. It starts as Unverified.</p></li>
+      <li class="step" style="--c:var(--unv)"><b>Checked by peers</b><p>Classmates who have been there tap Confirm or Dispute. Each confirmation resets "Last confirmed".</p></li>
+      <li class="step" style="--c:var(--ver)"><b>Community verified</b><p>At 5+ confirmations and 80% agreement it is promoted. At 3+ disputes and 60% disagreement it is marked Disputed and hidden from answers.</p></li>
+      <li class="step" style="--c:var(--off)"><b>Official stays official</b><p>Votes never overwrite the university's own answer. A verified report that contradicts it is shown beside it and drops it to Medium confidence.</p></li>
+    </ol>
+    <div class="rule">
+      <div><h3>Confidence</h3><p>High: official and unchallenged, or verified by 10+ students. Medium: verified by 5 to 9, or official but contradicted. Low: unverified.</p></div>
+      <div><h3>Is this still true?</h3><p>Every answer shows when it was last confirmed and how many votes it has. After ${STALE_DAYS} days with no confirmation it is marked "May be outdated" and students are asked to re-check it.</p></div>
+    </div>
+  </details>`;
 }
 
 /* ---------- Events helpers ---------- */
@@ -236,9 +288,9 @@ function evCard(e){
 function mini(k){
   const ev = !!k.title, t = disputed(k) ? 'disputed' : (ev && k.src === 'official' ? 'official' : tier(k));
   const when = ev ? shortWhen(k) : (k.when || 'Not listed'), where = k.place || 'Not listed';
-  const what = (ev ? k.title : k.claim) + ' (' + (t === 'disputed' ? 'Disputed' : LABEL[t]) + ')';
+  const what = (ev ? k.title : k.claim) + ' (' + (t === 'disputed' ? 'Disputed' : LABEL[t]) + (!ev && isStale(k) ? ', may be outdated' : '') + ')';
   return `<button type="button" class="mini ${t}" data-open="${esc(k.id)}" aria-label="${esc(what)}. When: ${esc(when)}. Where: ${esc(where)}." title="${esc(what)}">
-    <span class="ln"></span><small>When</small><b>${esc(when)}</b><small>Where</small><b>${esc(where)}</b></button>`;
+    <span class="ln"></span><small>When</small><b>${esc(when)}</b><small>Where</small><b>${esc(where)}</b>${!ev && isStale(k) ? '<small class="old">May be outdated</small>' : ''}</button>`;
 }
 
 /* ---------- Details modal ---------- */
@@ -275,11 +327,10 @@ document.addEventListener('click', e => {
   if (demoOn()) {
     const x = extra[id] = extra[id] || {agree:0, dispute:0};
     v === 1 ? x.agree++ : x.dispute++;
-    if (v === 1) x.last = ymd(new Date());
+    if (v === 1) x.lastConfirmedAt = Date.now();
   } else {
     myVotes[id] = myVotes[id] === v ? 0 : v;
-    saved.voteDays = saved.voteDays || {};
-    if (myVotes[id] === 1) saved.voteDays[id] = ymd(new Date());
+    if (myVotes[id] === 1) confirmedAt[id] = Date.now();
     if (!myVotes[id]) delete myVotes[id];
   }
   persist();

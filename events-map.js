@@ -26,7 +26,7 @@ $('calGrid').addEventListener('click', e => { const b = e.target.closest('[data-
 
 function submitEvent(form){
   const v = i => $(i).value.trim();
-  addedEvents.unshift({id:'ue-' + Date.now(), src:'student', mine:true, title:v('eTitle'), org:v('eOrg'), start:v('eDate'), time:v('eTime'), place:v('ePlace'), price:v('ePrice'), agree:0, dispute:0, last:todayStr(), by:'You'});
+  addedEvents.unshift({id:'ue-' + Date.now(), src:'student', mine:true, title:v('eTitle'), org:v('eOrg'), start:v('eDate'), time:v('eTime'), place:v('ePlace'), price:v('ePrice'), agree:0, dispute:0, lastConfirmedAt:Date.now(), by:'You'});
   if (!persist()) { addedEvents.shift(); return; }
   const d = parse(v('eDate')); calY = d.getFullYear(); calM = d.getMonth(); selDay = null;
   form.reset(); renderCal(); hot.snap(); toast('Event added as Unverified. Classmates can confirm it.');

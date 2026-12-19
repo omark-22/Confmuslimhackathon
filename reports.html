@@ -30,13 +30,15 @@
             <button type="button" data-t="verified" aria-pressed="false">Verified</button>
             <button type="button" data-t="unverified" aria-pressed="false">Unverified</button>
             <button type="button" data-t="disputed" aria-pressed="false">Disputed</button>
+            <button type="button" data-t="stale" aria-pressed="false">May be outdated</button>
           </div>
         </div>
         <div class="cards" id="cards"></div>
       </div>
 
       <aside class="form" id="add">
-        <h3>Add what you know</h3>
+        <div class="trustbox" id="trustBox" aria-label="What the colours mean"></div>
+        <h3 id="addTitle">Add what you know</h3>
         <p class="hint" style="margin-top:6px">Your report starts as Unverified. It becomes Community verified once enough classmates confirm it.</p>
         <form id="tipForm">
           <label>Topic<select id="fTopic" required></select></label>
@@ -48,23 +50,6 @@
         </form>
         <label class="toggle"><input type="checkbox" id="demo"> Pitch demo mode: every vote click counts as a different student</label>
       </aside>
-    </div>
-  </div>
-</section>
-
-<section id="trust" class="alt">
-  <div class="wrap">
-    <h2>How a student report becomes an answer</h2>
-    <p class="kicker">Votes measure agreement, not truth, so they never overwrite the university's own information. A report that contradicts it is shown beside it, labelled, until staff update the record.</p>
-    <div class="flow">
-      <div class="step" style="--c:var(--unv)"><b>1. Submitted</b><p>A student adds what they saw: the place, the claim, and whether it contradicts the official answer. It starts as Unverified.</p></div>
-      <div class="step" style="--c:var(--unv)"><b>2. Checked by peers</b><p>Classmates who have been there tap Confirm or Dispute. Each confirmation refreshes the "last verified" date.</p></div>
-      <div class="step" style="--c:var(--ver)"><b>3. Community verified</b><p>At 5 or more confirmations and 80% agreement, the report is promoted. Heavily disputed reports are hidden from answers.</p></div>
-      <div class="step" style="--c:var(--off)"><b>4. Flagging the official record</b><p>If a verified report contradicts an official answer, the answer shows the conflict and drops to Medium confidence until staff update it.</p></div>
-    </div>
-    <div class="rule">
-      <div><h3>Confidence, in plain terms</h3><p>High: official and unchallenged, or verified by 10+ students. Medium: verified by 5 to 9, or official but contradicted. Low: unverified, so check before you rely on it.</p></div>
-      <div><h3>Answers stay specific</h3><p>Every answer shows a location, the claim, how many students agree, when it was last verified and a confidence level, so you know what to expect before you walk across campus.</p></div>
     </div>
   </div>
 </section>
