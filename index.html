@@ -4,36 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CampusLoop</title>
-<meta name="claude:search" content="CampusLoop is a campus assistant chat that answers questions about university facilities, services and student life, and labels every answer as Official, Community verified or Unverified. Students submit what they know from experience and confirm or dispute each other's reports, so the knowledge base stays current. Bright blue page with a chat panel, trust badges, confidence levels and a board of student reports with vote buttons. It also shows today's Muslim prayer times, pings a reminder before each prayer, and draws walking directions on a 2D campus map to the nearest musolla, surau or masjid. Like a campus FAQ chatbot crossed with a crowd-verified wiki.">
+<meta name="claude:search" content="CampusLoop is a campus assistant chat that answers questions about university facilities, services and student life, and labels every answer as Official, Community verified or Unverified. Students submit what they know from experience and confirm or dispute each other's reports, so the knowledge base stays current. Black-and-white signage-style page with a chat panel, trust badges, confidence levels and a board of student reports with vote buttons. It also shows today's Muslim prayer times, pings a reminder before each prayer, and draws walking directions on a 2D campus map to the nearest musolla, surau or masjid. Like a campus FAQ chatbot crossed with a crowd-verified wiki.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0e1124);
-  --ink:light-dark(#121527,#eceefa);
-  --mute:light-dark(#5a5f78,#a3a8c3);
-  --line:light-dark(#e3e6f2,#262b4a);
-  --soft:light-dark(#f2f4ff,#161a35);
-  --card:light-dark(#ffffff,#141831);
-  --blue:light-dark(#2339e0,#7083ff);
-  --band:light-dark(#2339e0,#18249a);
-  --coral:#ff5b3a;
-  --off:light-dark(#2339e0,#8c9bff);
-  --ver:light-dark(#0a7f73,#3fd1bf);
-  --unv:light-dark(#c2410c,#ff9a5c);
-  --bad:light-dark(#b91c1c,#ff7676);
+  --bg:light-dark(#ffffff,#0e0e0e);
+  --ink:light-dark(#111111,#f1f1ef);
+  --mute:light-dark(#5c5c5c,#a5a5a2);
+  --line:light-dark(#d6d6d3,#333331);
+  --soft:light-dark(#f3f3f1,#181817);
+  --card:light-dark(#ffffff,#151514);
+  --blue:var(--ink);
+  --band:#111111;
+  --coral:light-dark(#e4002b,#ff4d63);
+  --off:var(--ink);
+  --ver:light-dark(#007a5e,#35c99f);
+  --unv:#f2c200;
+  --bad:light-dark(#e4002b,#ff4d63);
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
-h1{font-size:clamp(34px,5vw,52px);font-weight:800}
-h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:112%;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5.4vw,58px);font-weight:800}
+h2{font-size:clamp(28px,3.8vw,42px);font-weight:800;border-top:6px solid var(--ink);padding-top:18px}
 h3{font-size:18px;font-weight:700;line-height:1.25}
 p{margin:0}
 a{color:inherit}
@@ -45,73 +45,73 @@ button{cursor:pointer}
 /* header */
 header{position:sticky;top:0;z-index:10;background:var(--band);color:#fff}
 header .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
-.logo{font:800 20px Sora,sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo{font:800 21px Archivo,sans-serif;font-stretch:112%;text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo svg{flex:none}
 nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;opacity:.9}
+nav a{text-decoration:none;padding:10px 12px;border-radius:2px;font-weight:500;opacity:.9}
 nav a:hover{background:rgba(255,255,255,.14);opacity:1}
 
 /* hero */
-.hero{background:var(--band);color:#fff;padding:36px 0 56px}
+.hero{background:var(--bg);color:var(--ink);padding:44px 0 64px;border-bottom:1px solid var(--line)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
-.hero .lead{font-size:18px;opacity:.92;margin-top:16px;max-width:34em}
-.tiers{display:grid;gap:10px;margin-top:28px}
-.tier{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px}
+.hero .lead{font-size:18px;color:var(--mute);margin-top:16px;max-width:34em}
+.tiers{display:grid;margin-top:30px;border-bottom:1px solid var(--line)}
+.tier{display:flex;gap:14px;align-items:flex-start;border-top:1px solid var(--line);padding:14px 0}
 .tier b{display:block}
-.tier span{font-size:14px;opacity:.88}
-.dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;margin-top:2px}
-.stats{display:flex;gap:22px;margin-top:26px;flex-wrap:wrap}
-.stats b{font:800 32px Sora,sans-serif;display:block;line-height:1}
-.stats span{font-size:14px;opacity:.85}
+.tier span{font-size:15px;color:var(--mute)}
+.dot{flex:none;width:18px;height:18px;margin-top:4px;background:var(--c)}
+.stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.stats b{font:800 40px Archivo,sans-serif;font-stretch:112%;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--mute)}
 
 /* chat */
-.chat{background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 24px 60px rgba(8,14,70,.35);display:flex;flex-direction:column;height:min(680px,82vh);overflow:hidden}
-.chat-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.chat-top b{font-family:Sora,sans-serif}
-.chat-top small{color:var(--mute);margin-left:auto;font-size:13px}
+.chat{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:4px;display:flex;flex-direction:column;height:min(680px,82vh);overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--band);color:#fff}
+.chat-top b{font-family:Archivo,sans-serif}
+.chat-top small{color:#bdbdb9;margin-left:auto;font-size:13px}
 .log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
 .msg{max-width:92%}
-.msg.me{align-self:flex-end;background:var(--blue);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:4px}
 .msg.bot{align-self:flex-start;width:100%}
-.bubble{background:var(--soft);border-radius:16px 16px 16px 4px;padding:12px 14px}
+.bubble{background:var(--soft);border-radius:4px;padding:12px 14px}
 .typing{display:inline-flex;gap:4px;padding:14px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,100%{opacity:.3}50%{opacity:1}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:0 18px 12px;scrollbar-width:thin}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px;flex:none}
-.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:8px 13px;font-size:14px;min-height:40px;flex:none}
+.chip:hover{background:var(--ink);color:var(--bg)}
 .ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.ask input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px;min-height:46px}
-.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:var(--coral);color:#fff;min-height:46px}
+.ask input{flex:1;border:2px solid var(--ink);background:var(--bg);border-radius:2px;padding:12px 14px;font-size:16px;min-height:46px}
+.btn{border:0;border-radius:2px;padding:12px 18px;font-weight:600;background:var(--coral);color:#fff;min-height:46px}
 .btn:hover{filter:brightness(1.06)}
-.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 
 /* answer card */
-.ans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
-.ans.primary{border-width:2px}
+.ans{background:var(--card);border:1px solid var(--line);border-left-width:6px;border-radius:2px;padding:14px;margin-top:10px}
+.ans.primary{border-left-width:10px}
 .ans.official{border-color:var(--off)}
 .ans.verified{border-color:var(--ver)}
-.ans.unverified{border-color:var(--unv);border-style:dashed}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:light-dark(#fff,#0e1124);white-space:nowrap}
+.ans.unverified{border-color:var(--unv)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:2px;color:var(--bg);white-space:nowrap}
 .badge.official{background:var(--off)}
 .badge.verified{background:var(--ver)}
-.badge.unverified{background:var(--unv)}
+.badge.unverified{background:var(--unv);color:#111}
 .badge.disputed{background:var(--bad)}
-.badge.conflict{background:transparent;color:var(--unv);border:1px solid var(--unv)}
+.badge.conflict{background:transparent;color:var(--ink);border:1px dashed var(--ink)}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:10px;font-size:15px}
 .facts dt{color:var(--mute)}
 .facts dd{margin:0}
 .facts dd.claim{font-weight:600}
 .conf{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .meter{display:inline-flex;gap:3px}
-.meter i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.meter i{width:16px;height:8px;border-radius:0;background:var(--line)}
 .meter.High i{background:var(--ver)}
 .meter.Medium i:nth-child(-n+2){background:var(--unv)}
 .meter.Low i:first-child{background:var(--bad)}
-.warn{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:10px;background:light-dark(#fff3ec,#2a1a14);color:var(--unv)}
+.warn{margin-top:10px;font-size:14px;padding:8px 10px;border-left:4px solid var(--unv);background:light-dark(#fff8d6,#262000);color:var(--ink)}
 .votes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
-.vote{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px}
+.vote{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px}
 .vote.up[aria-pressed=true]{background:var(--ver);border-color:var(--ver);color:#fff}
 .vote.down[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
 .vote:disabled{opacity:.5;cursor:not-allowed}
@@ -123,10 +123,10 @@ nav a:hover{background:rgba(255,255,255,.14);opacity:1}
 section{padding:72px 0}
 .kicker{color:var(--mute);font-size:17px;margin-top:12px;max-width:44em}
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
-.step{border-top:6px solid var(--c);padding-top:14px}
-.step b{font:700 20px Sora,sans-serif;display:block;margin-bottom:6px}
+.step{border-top:10px solid var(--c);padding-top:14px}
+.step b{font:800 20px Archivo,sans-serif;font-stretch:112%;display:block;margin-bottom:6px}
 .step p{color:var(--mute);font-size:15px}
-.rule{margin-top:36px;background:var(--soft);border-radius:16px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.rule{margin-top:36px;background:var(--soft);border-radius:0;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .rule h3{margin-bottom:6px}
 .rule p{color:var(--mute);font-size:15px}
 
@@ -134,22 +134,22 @@ section{padding:72px 0}
 #board{background:var(--soft)}
 .board{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;margin-top:32px;align-items:start}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.filters input,.filters select,form input,form select,form textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.filters input,.filters select,form input,form select,form textarea{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:10px 12px;font-size:16px;min-height:44px}
 .filters input{flex:1 1 200px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--ink);border-radius:2px;overflow:hidden;background:var(--card);flex-wrap:wrap}
 .seg button{border:0;background:none;padding:10px 12px;font-size:14px;font-weight:600;min-height:44px}
-.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:0;padding:16px;display:flex;flex-direction:column;gap:8px}
 .card .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .card .topic{font-size:13px;color:var(--mute)}
 .card p{font-weight:600}
 .card .where{font-size:14px;color:var(--mute)}
-.bar{height:6px;border-radius:3px;background:light-dark(#f3d4d4,#3a1f26);overflow:hidden}
+.bar{height:8px;border-radius:0;background:light-dark(#f6c9d1,#3d1820);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ver)}
 .meta{font-size:13px;color:var(--mute)}
 .empty{color:var(--mute);padding:20px 0}
-aside.form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:80px}
+aside.form{background:var(--card);border:2px solid var(--ink);border-radius:2px;padding:20px;position:sticky;top:80px}
 form{display:grid;gap:12px;margin-top:12px}
 label{font-size:14px;font-weight:600;display:grid;gap:5px}
 label.row{display:flex;gap:10px;align-items:flex-start;font-weight:500}
@@ -162,45 +162,45 @@ textarea{resize:vertical;min-height:96px}
 /* prayer + map */
 #prayer{background:var(--bg)}
 .pgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px;margin-top:32px;align-items:start}
-.pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.next{background:var(--band);color:#fff;border-radius:12px;padding:16px 18px}
+.pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:0;padding:20px}
+.next{background:var(--band);color:#fff;border-radius:0;padding:16px 18px}
 .next small{opacity:.85;font-size:14px}
-.next b{display:block;font:800 40px Sora,sans-serif;line-height:1.05;margin:4px 0}
+.next b{display:block;font:800 44px Archivo,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;line-height:1.05;margin:4px 0}
 .times{list-style:none;padding:0;margin:14px 0 0}
 .times li{display:flex;justify-content:space-between;padding:10px 6px;border-bottom:1px solid var(--line);font-weight:500}
-.times li.now{color:var(--blue);font-weight:700}
+.times li.now{color:var(--coral);font-weight:800}
 .times li.past{color:var(--mute)}
 .times li span:last-child{font-variant-numeric:tabular-nums}
 .remind{display:grid;gap:10px;margin-top:16px}
 .remind label.row{font-weight:600}
-.remind select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+.remind select{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:10px 12px;min-height:44px;font-size:16px}
 .mctl{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .mctl label{flex:1 1 200px}
-.mctl select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
-.mwrap{overflow-x:auto;border-radius:12px}
-.map{min-width:620px;width:100%;height:auto;display:block;border-radius:12px;background:light-dark(#e9f1e4,#17241c);touch-action:manipulation}
-.map .b{fill:light-dark(#ffffff,#232a4d);stroke:light-dark(#c9cede,#3a426e);stroke-width:2;cursor:pointer}
+.mctl select{border:1px solid var(--ink);background:var(--card);border-radius:2px;padding:10px 12px;min-height:44px;font-size:16px}
+.mwrap{overflow-x:auto}
+.map{min-width:620px;width:100%;height:auto;display:block;background:light-dark(#e6eee0,#18201a);touch-action:manipulation}
+.map .b{fill:light-dark(#ffffff,#222220);stroke:light-dark(#9a9a96,#55554f);stroke-width:2;cursor:pointer}
 .map .b:hover{stroke:var(--blue)}
 .map .b.start{stroke:var(--blue);stroke-width:4}
-.map .b.pray{fill:light-dark(#e7ebff,#26307a)}
+.map .b.pray{fill:light-dark(#ffffff,#222220);stroke:var(--ink);stroke-width:3}
 .map .b.dest{stroke:var(--coral);stroke-width:4}
-.map text{font:600 18px Inter,sans-serif;fill:var(--ink);pointer-events:none}
+.map text{font:600 18px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
 .map text.s{font-size:14px;font-weight:500;fill:var(--mute)}
-.map .walk{stroke:light-dark(#fbfbf7,#2d3550);stroke-width:16;stroke-linecap:round;fill:none}
-.map .road{stroke:light-dark(#c8ccd4,#3a3f55);stroke-width:26;fill:none}
+.map .walk{stroke:light-dark(#fbfbf8,#3a3a36);stroke-width:16;stroke-linecap:round;fill:none}
+.map .road{stroke:light-dark(#bdbdb8,#44443f);stroke-width:26;fill:none}
 .map .route{stroke:var(--coral);stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 10;animation:dash 1s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-24}}
 .dirs{margin:14px 0 0;padding-left:22px}
 .dirs li{padding:4px 0}
 .rsum{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin-top:14px}
-.rsum b{font:800 26px Sora,sans-serif}
+.rsum b{font:800 30px Archivo,sans-serif;font-stretch:112%}
 .plist{display:grid;gap:8px;margin-top:14px}
-.pitem{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
-.pitem.on{border-color:var(--coral);border-width:2px}
+.pitem{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:0;padding:10px 12px;flex-wrap:wrap}
+.pitem.on{border-color:var(--ink);border-left:8px solid var(--coral)}
 .pitem small{color:var(--mute);display:block;font-size:13px}
-.ping{position:fixed;top:72px;left:50%;transform:translate(-50%,-160%);width:min(560px,94vw);background:var(--card);color:var(--ink);border:2px solid var(--blue);border-radius:16px;box-shadow:0 20px 50px rgba(8,14,70,.35);padding:16px 18px;z-index:30;transition:transform .3s,visibility .3s;visibility:hidden}
+.ping{position:fixed;top:72px;left:50%;transform:translate(-50%,-160%);width:min(560px,94vw);background:var(--card);color:var(--ink);border:3px solid var(--ink);border-left:12px solid var(--coral);border-radius:0;box-shadow:8px 8px 0 var(--ink);padding:16px 18px;z-index:30;transition:transform .3s,visibility .3s;visibility:hidden}
 .ping.on{transform:translate(-50%,0);visibility:visible}
-.ping b{font:700 19px Sora,sans-serif;display:block}
+.ping b{font:800 20px Archivo,sans-serif;font-stretch:112%;display:block}
 .ping .votes{margin-top:10px}
 @media (max-width:960px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 
@@ -208,7 +208,7 @@ footer{background:var(--band);color:#fff;padding:36px 0}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 footer p{opacity:.85;font-size:14px;max-width:46em}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .25s;z-index:20;max-width:90vw;visibility:hidden;transition:transform .25s,visibility .25s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:2px;font-weight:600;transition:transform .25s;z-index:20;max-width:90vw;visibility:hidden;transition:transform .25s,visibility .25s}
 .toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
 
 @media (max-width:960px){
@@ -244,19 +244,19 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
 <div class="hero" id="top">
   <div class="wrap">
     <div>
-      <h1>Campus answers, checked by the students who were there.</h1>
-      <p class="lead">Ask about any building, service or bit of student life. Every answer says where it came from, how many students confirmed it, and how much you should trust it.</p>
+      <h1>Ask about campus. Every answer shows who checked it.</h1>
+      <p class="lead">Opening hours, printers, food, prayer spaces, parking. Each answer is marked Official, Community verified or Unverified, with how many students confirmed it and when.</p>
       <div class="tiers">
-        <div class="tier"><span class="dot" style="color:#2339e0"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1l6 3v4c0 3.5-2.6 6-6 7-3.4-1-6-3.5-6-7V4z" fill="currentColor"/></svg></span><div><b>Official</b><span>Taken from university documentation. Students can still flag it as out of date.</span></div></div>
-        <div class="tier"><span class="dot" style="color:#0a7f73"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span><div><b>Community verified</b><span>Submitted by a student, then confirmed by at least 5 others with 80% agreement.</span></div></div>
-        <div class="tier"><span class="dot" style="color:#c2410c"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6" fill="currentColor"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-dasharray="2.4 2"/></svg></span><div><b>Unverified</b><span>One student's report. Shown with a warning until enough classmates confirm it.</span></div></div>
+        <div class="tier"><span class="dot" style="--c:var(--off)"></span><div><b>Official</b><span>Taken from university documentation. Students can still flag it as out of date.</span></div></div>
+        <div class="tier"><span class="dot" style="--c:var(--ver)"></span><div><b>Community verified</b><span>Submitted by a student, then confirmed by at least 5 others with 80% agreement.</span></div></div>
+        <div class="tier"><span class="dot" style="--c:var(--unv)"></span><div><b>Unverified</b><span>One student's report. Shown with a warning until enough classmates confirm it.</span></div></div>
       </div>
       <div class="stats" id="stats"></div>
     </div>
 
     <div class="chat" id="ask" aria-label="Campus assistant chat">
       <div class="chat-top">
-        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--blue)"/><path d="M8 14.5l4 4 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff"/><path d="M8 14.5l4 4 8-9" stroke="#e4002b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <b>Campus assistant</b>
         <small>Sample campus data</small>
       </div>
@@ -272,13 +272,13 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
 
 <section id="prayer">
   <div class="wrap">
-    <h2>Never miss a prayer between classes.</h2>
-    <p class="kicker">Today's prayer times for campus, a reminder before each one, and walking directions to the nearest musolla or masjid, with what students say about each space.</p>
+    <h2>Prayer times, and the way to the nearest musolla</h2>
+    <p class="kicker">Times for today, a ping before each prayer, and a walking route from wherever you are. Each prayer space carries what students have confirmed about it.</p>
     <div class="pgrid">
       <div class="pcard">
         <div class="next" id="next"></div>
         <ul class="times" id="times"></ul>
-        <p class="hint" style="margin-top:10px">Calculated for Bandar Sunway with JAKIM-style angles (Subuh and Isyak at 18°). Times can differ from the official JAKIM e-Solat timetable by a minute or two.</p>
+        <p class="hint" style="margin-top:10px">Calculated for Bandar Sunway with JAKIM-style angles (Fajr and Isha at 18°). Times can differ from the official JAKIM e-Solat timetable by a minute or two.</p>
         <div class="remind">
           <label class="row"><input type="checkbox" id="rOn"> Ping me before each prayer</label>
           <label>How early<select id="rMin"><option value="0">At the time of prayer</option><option value="5">5 minutes before</option><option value="10" selected>10 minutes before</option><option value="15">15 minutes before</option></select></label>
@@ -305,8 +305,8 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
 
 <section id="trust">
   <div class="wrap">
-    <h2>Popular is not the same as true, so trust is earned in steps.</h2>
-    <p class="kicker">A normal chatbot repeats whatever it finds. CampusLoop keeps every claim separate, shows who stands behind it, and never lets a student report silently overwrite an official answer.</p>
+    <h2>How a student report becomes an answer</h2>
+    <p class="kicker">Votes measure agreement, not truth, so they never overwrite the university's own information. A report that contradicts it is shown beside it, labelled, until staff update the record.</p>
     <div class="flow">
       <div class="step" style="--c:var(--unv)"><b>1. Submitted</b><p>A student adds what they saw: the place, the claim, and whether it contradicts the official answer. It starts as Unverified.</p></div>
       <div class="step" style="--c:var(--unv)"><b>2. Checked by peers</b><p>Classmates who have been there tap Confirm or Dispute. Each confirmation refreshes the "last verified" date.</p></div>
@@ -323,7 +323,7 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
 <section id="board">
   <div class="wrap">
     <h2>Student reports</h2>
-    <p class="kicker">Everything students have added. Confirm what you know is right, dispute what isn't. One vote per report per person.</p>
+    <p class="kicker">Everything students have added, newest checks first. Confirm what you have seen yourself; dispute what is wrong. One vote per report.</p>
     <div class="board">
       <div>
         <div class="filters">
@@ -358,7 +358,7 @@ footer p{opacity:.85;font-size:14px;max-width:46em}
 
 <footer>
   <div class="wrap">
-    <b style="font:800 20px Sora,sans-serif">CampusLoop</b>
+    <b style="font:800 20px Archivo,sans-serif">CampusLoop</b>
     <p>All places, hours and reports here are sample data for a demo campus. Votes and reports are saved in this browser only; a shared database would make them visible to every student.</p>
   </div>
 </footer>
@@ -406,8 +406,8 @@ const SEED = [
   {id:'s-food-late', src:'student', topic:'food', place:'Student Hub, Level 1 café', claim:'The café upstairs in the Student Hub keeps serving hot halal food until 11 PM, even after the food court closes.', agree:6, dispute:1, last:day(2), by:'Haziq', tags:'late night after evening dinner'},
   {id:'s-microwave', src:'student', topic:'food', place:'Student Hub, Ground floor beside the lifts', claim:'There are three free microwaves beside the lifts for heating up food you bring from home.', agree:7, dispute:0, last:day(5), by:'Priya', tags:'microwave heat bring home lunch'},
 
-  {id:'o-prayer', src:'official', topic:'prayer', place:'Block C, Level 2 surau', claim:'Separate prayer rooms for men and women with ablution areas. Open from Subuh to Isyak daily.', agree:10, dispute:0, last:day(1), doc:'Student facilities map', room:'blkC'},
-  {id:'s-prayer-b3', src:'student', topic:'prayer', place:'Block E, Level 3 musolla', claim:'The small musolla on Block E Level 3 is much less crowded than the main surau, especially for Zohor.', agree:8, dispute:0, last:day(2), by:'Faris', tags:'crowded quiet zohor empty', room:'blkE'},
+  {id:'o-prayer', src:'official', topic:'prayer', place:'Block C, Level 2 surau', claim:'Separate prayer rooms for men and women with ablution areas. Open from Fajr to Isha daily.', agree:10, dispute:0, last:day(1), doc:'Student facilities map', room:'blkC'},
+  {id:'s-prayer-b3', src:'student', topic:'prayer', place:'Block E, Level 3 musolla', claim:'The small musolla on Block E Level 3 is much less crowded than the main surau, especially for Dhuhr.', agree:8, dispute:0, last:day(2), by:'Faris', tags:'crowded quiet dhuhr empty', room:'blkE'},
   {id:'s-masjid', src:'student', topic:'prayer', place:'Masjid outside the main gate', claim:'The masjid just outside the main gate holds Jumuah at 1:15 PM and is about a 6 minute walk from the Student Hub.', agree:3, dispute:0, last:day(1), by:'Umar', tags:'masjid mosque jumuah friday', room:'masjid'},
 
   {id:'o-park', src:'official', topic:'parking', place:'Car Park C, beside the Sports Centre', claim:'A student parking permit is required Monday to Saturday. Parking is free on Sundays and public holidays.', agree:5, dispute:1, last:day(9), doc:'Parking regulations'},
@@ -525,8 +525,8 @@ function voteRow(k){
   if (k.mine && !demoOn()) return `<div class="votes"><small>Your report. Classmates will confirm it.</small></div>`;
   const v = demoOn() ? 0 : (myVotes[k.id] || 0), c = counts(k);
   return `<div class="votes">
-    <button class="vote up" data-vote="1" data-id="${esc(k.id)}" aria-pressed="${v === 1}">✓ Confirm · ${c.agree}</button>
-    <button class="vote down" data-vote="-1" data-id="${esc(k.id)}" aria-pressed="${v === -1}">✗ Dispute · ${c.dispute}</button>
+    <button class="vote up" data-vote="1" data-id="${esc(k.id)}" aria-pressed="${v === 1}">Confirm · ${c.agree}</button>
+    <button class="vote down" data-vote="-1" data-id="${esc(k.id)}" aria-pressed="${v === -1}">Dispute · ${c.dispute}</button>
     <small>${k.src === 'official' ? 'Still accurate?' : 'Been there?'}</small>
   </div>`;
 }
@@ -553,7 +553,7 @@ function answerCard(k, primary){
 
 function botReply(q){
   const lq = q.toLowerCase();
-  if (/(time|waktu|when|what time|next|schedule|jadual)/.test(lq) && /(pray|solat|salah|subuh|fajr|zohor|zuhur|dhuhr|asar|asr|maghrib|isyak|isha)/.test(lq)) {
+  if (/(time|waktu|when|what time|next|schedule|jadual)/.test(lq) && /(pray|solat|salah|fajr|subuh|dhuhr|dhur|zuhr|zohor|asr|asar|maghrib|isha|isyak)/.test(lq)) {
     const t = todayTimes(), nx = nextPrayer();
     return `<div class="bubble">Today's prayer times on campus: ${PRAYERS.map(p => `${p.name} <b>${fmt(t[p.id])}</b>`).join(' · ')}.<br>Next is <b>${nx.name}</b> at ${fmt(nx.at)}, in ${countdown(nx.mins)}.
       <br><button class="link" data-route="nearest">Directions to the nearest prayer space</button> · <button class="link" data-go="prayer">Turn on reminders</button></div>`;
@@ -700,7 +700,7 @@ document.getElementById('tipForm').addEventListener('submit', e => {
 
 /* ---------- Prayer times (calculated locally, no internet needed) ---------- */
 const CAMPUS = {lat:3.0670, lng:101.6040, tz:8};
-const PRAYERS = [{id:'subuh',name:'Subuh'},{id:'syuruk',name:'Syuruk',info:true},{id:'zohor',name:'Zohor'},{id:'asar',name:'Asar'},{id:'maghrib',name:'Maghrib'},{id:'isyak',name:'Isyak'}];
+const PRAYERS = [{id:'fajr',name:'Fajr'},{id:'sunrise',name:'Sunrise',info:true},{id:'dhuhr',name:'Dhuhr'},{id:'asr',name:'Asr'},{id:'maghrib',name:'Maghrib'},{id:'isha',name:'Isha'}];
 function prayerTimes(y, m, d, {lat, lng, tz}){
   const R = Math.PI / 180, sin = x => Math.sin(x*R), cos = x => Math.cos(x*R), tan = x => Math.tan(x*R);
   const asin = x => Math.asin(x)/R, acos = x => Math.acos(x)/R, atan2 = (a, b) => Math.atan2(a, b)/R;
@@ -714,8 +714,8 @@ function prayerTimes(y, m, d, {lat, lng, tz}){
   const arc = (alt, t) => { const dc = sun(t).decl; return acos((sin(alt) - sin(dc)*sin(lat)) / (cos(dc)*cos(lat))) / 15; };
   const asrAlt = t => Math.atan(1 / (1 + tan(Math.abs(lat - sun(t).decl)))) / R;   // Shafi'i: shadow = 1x object
   const noon = fix(12 - sun(0.5).eqt, 24), base = tz - lng/15, ih = 1/60;          // 1 minute ihtiyat (safety margin)
-  const raw = {subuh: noon - arc(-18, 0.2) + ih, syuruk: noon - arc(-0.833, 0.25) - ih, zohor: noon + ih,
-               asar: noon + arc(asrAlt(0.6), 0.6) + ih, maghrib: noon + arc(-0.833, 0.75) + ih, isyak: noon + arc(-18, 0.8) + ih};
+  const raw = {fajr: noon - arc(-18, 0.2) + ih, sunrise: noon - arc(-0.833, 0.25) - ih, dhuhr: noon + ih,
+               asr: noon + arc(asrAlt(0.6), 0.6) + ih, maghrib: noon + arc(-0.833, 0.75) + ih, isha: noon + arc(-18, 0.8) + ih};
   return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round((v + base) * 60)])); // minutes after midnight
 }
 /* campus clock (Malaysia time, whatever the viewer's own time zone) */
@@ -727,12 +727,12 @@ function nextPrayer(){
   const t = todayTimes(), now = campusNow().mins;
   for (const p of PRAYERS) if (!p.info && t[p.id] > now) return {...p, at:t[p.id], mins:t[p.id] - now};
   const n = new Date(Date.now() + CAMPUS.tz*36e5 + 864e5), tm = prayerTimes(n.getUTCFullYear(), n.getUTCMonth()+1, n.getUTCDate(), CAMPUS);
-  return {...PRAYERS[0], at:tm.subuh, mins:tm.subuh + 1440 - now, tomorrow:true};
+  return {...PRAYERS[0], at:tm.fajr, mins:tm.fajr + 1440 - now, tomorrow:true};
 }
 function renderPrayer(){
   const t = todayTimes(), now = campusNow().mins, nx = nextPrayer();
   document.getElementById('next').innerHTML = `<small>Next prayer${nx.tomorrow ? ' (tomorrow)' : ''}</small><b>${nx.name} · ${fmt(nx.at)}</b><small>in ${countdown(nx.mins)}</small>`;
-  document.getElementById('times').innerHTML = PRAYERS.map(p => `<li class="${!nx.tomorrow && p.id === nx.id ? 'now' : t[p.id] <= now ? 'past' : ''}"><span>${p.name}${p.info ? ' (sunrise)' : ''}</span><span>${fmt(t[p.id])}</span></li>`).join('');
+  document.getElementById('times').innerHTML = PRAYERS.map(p => `<li class="${!nx.tomorrow && p.id === nx.id ? 'now' : t[p.id] <= now ? 'past' : ''}"><span>${p.name}</span><span>${fmt(t[p.id])}</span></li>`).join('');
 }
 
 /* ---------- Reminders ---------- */
@@ -868,12 +868,14 @@ function renderMap(){
     ${EDGES.filter(([p, q]) => J[p] && J[q]).map(([p, q]) => line(p, q, 'walk')).join('')}
     ${EDGES.filter(([p, q]) => !(J[p] && J[q])).map(([p, q]) => line(p, q, 'walk')).join('')}
     ${BUILDINGS.map(b => `<g data-b="${b.id}"><rect class="b${b.pray ? ' pray' : ''}${b.id === from ? ' start' : ''}${b.id === to ? ' dest' : ''}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"><title>${esc(b.name)}</title></rect>
-      <text x="${b.x + 12}" y="${b.y + 28}">${b.pray ? '◆ ' : ''}${esc(b.name)}</text>${b.sub ? `<text class="s" x="${b.x + 12}" y="${b.y + 48}">${esc(b.sub)}</text>` : ''}</g>`).join('')}
+      <text x="${b.x + 12}" y="${b.y + 28}">${b.pray ? '' : ''}${esc(b.name)}</text>${b.sub ? `<text class="s" x="${b.x + 12}" y="${b.y + 48}">${esc(b.sub)}</text>` : ''}</g>`).join('')}
     ${r.path.length > 1 ? `<polyline class="route" points="${r.path.map(n => NODES[n].join(',')).join(' ')}"/>` : ''}
     <circle cx="${NODES[from][0]}" cy="${NODES[from][1]}" r="11" fill="var(--blue)" stroke="#fff" stroke-width="4"/>
     <text x="${NODES[from][0] + 14}" y="${NODES[from][1] - 12}" style="fill:var(--blue);font-weight:700">You</text>
     <path d="M${NODES[to][0]} ${NODES[to][1]} l-11 -20 a12 12 0 1 1 22 0 z" fill="var(--coral)" stroke="#fff" stroke-width="2"/>
     <text x="40" y="545" class="s">≈ 60 m</text><line x1="40" y1="530" x2="140" y2="530" stroke="var(--mute)" stroke-width="2"/>`;
+  const wrap = svg.parentElement, sx = (NODES[from][0] + NODES[to][0]) / 2 / 1000 * svg.clientWidth;
+  wrap.scrollLeft = Math.max(0, sx - wrap.clientWidth / 2);
   document.getElementById('rsum').innerHTML = from === to ? '<span>You are already here.</span>'
     : `<b>${r.min} min walk</b><span>${r.m} m to ${esc(ROOMS[to]?.name || NODES_LABEL(to))}</span>`;
   document.getElementById('dirs').innerHTML = from === to ? '' : directions(r.path).map(s => `<li>${s}</li>`).join('');
