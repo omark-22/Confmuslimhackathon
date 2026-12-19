@@ -65,21 +65,25 @@ nav a:hover{background:rgba(255,255,255,.12)}
 .pop select{width:100%;margin-top:6px}
 
 /* hero */
-.hero{padding:44px 0 64px;background:linear-gradient(var(--soft),var(--soft)) top/100% 62% no-repeat}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:start}
+.hero{padding:36px 0 40px;background:var(--soft)}
+.hero .wrap{display:block}
+h1.one{font-size:clamp(24px,3.2vw,36px);text-align:center;max-width:24em;margin:0 auto 22px}
 .hero .lead{font-size:18px;color:var(--mute);margin-top:16px;max-width:34em}
-.tiers{display:grid;margin-top:28px;gap:10px}
-.tier{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.legend{padding:26px 0 10px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}
+.tier{display:flex;flex-direction:column;gap:2px;padding:0 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ln{display:block;height:6px;border-radius:0 0 8px 8px;margin:0 -16px 10px;background:var(--c)}
+.official{--c:var(--off)}.verified{--c:var(--ver)}.unverified{--c:var(--unv)}.disputed{--c:var(--bad)}
 .tier b{display:block}
 .tier span{font-size:15px;color:var(--mute)}
 .dot{flex:none;width:14px;height:14px;margin-top:5px;border-radius:50%;background:var(--c)}
-.stats{display:flex;gap:28px;margin-top:24px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin:22px auto 0;flex-wrap:wrap;justify-content:center;max-width:900px}
 .stats b{font:800 36px Archivo,sans-serif;font-stretch:108%;display:block;line-height:1;color:var(--deep);font-variant-numeric:tabular-nums}
 :root[data-theme=dark] .stats b{color:var(--sun)}
 .stats span{font-size:14px;color:var(--mute)}
 
 /* chat */
-.chat{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:min(680px,82vh);overflow:hidden}
+.chat{max-width:900px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:min(680px,82vh);overflow:hidden}
 .chat-top{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--navy);color:#fff}
 .chat-top small{opacity:.75;margin-left:auto;font-size:13px}
 .log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
@@ -102,11 +106,22 @@ nav a:hover{background:rgba(255,255,255,.12)}
 .btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
 input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
 
+/* compact answer cards */
+.minirow{display:flex;gap:10px;overflow-x:auto;margin-top:10px;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.mini{flex:0 0 200px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px 12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.mini:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.mini .ln{margin:0 -14px 10px}
+.mini small{font-size:12px;color:var(--mute)}
+.mini b{font-size:14px;font-weight:600;line-height:1.3;margin-bottom:6px}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(10,15,40,.45);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px;box-shadow:var(--shadow)}
+.sheet .x{float:right;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:6px 12px;font-weight:600}
+.sheet .ans,.sheet .ev{margin-top:12px}
+.ans .ln{margin:-14px -14px 12px}
+
 /* answers + badges */
-.ans{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px 12px 12px 6px;padding:14px;margin-top:10px}
-.ans.official{border-left-color:var(--off)}
-.ans.verified{border-left-color:var(--ver)}
-.ans.unverified{border-left-color:var(--unv)}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;overflow:hidden}
 .ans.primary{box-shadow:var(--shadow)}
 .badge{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff;white-space:nowrap}
 .badge.official{background:var(--off)}
@@ -175,7 +190,7 @@ details.addev summary{cursor:pointer;font-weight:700;color:var(--blue);padding:1
 .mctl{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .mctl label{flex:1 1 200px}
 .mwrap{overflow-x:auto;border-radius:14px}
-.map{min-width:620px;width:100%;height:auto;display:block;background:#e4eedf;touch-action:manipulation}
+.map{min-width:560px;width:100%;height:auto;display:block;background:#e4eedf;touch-action:manipulation}
 :root[data-theme=dark] .map{background:#26354a}
 .map .b{fill:#fff;stroke:#b6bdd0;stroke-width:2;cursor:pointer}
 :root[data-theme=dark] .map .b{fill:#2f3a62;stroke:#56628f}
@@ -184,7 +199,10 @@ details.addev summary{cursor:pointer;font-weight:700;color:var(--blue);padding:1
 .map .b.pray{stroke:var(--blue);stroke-width:2.5;stroke-dasharray:6 4}
 .map .b.dest{stroke:var(--sun);stroke-width:5;stroke-dasharray:none}
 .map text{font:600 18px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
-.map text.s{font-size:14px;font-weight:500;fill:var(--mute)}
+.map text.s{font-size:13px;font-weight:500;fill:var(--mute)}
+.map .b.green{fill:#6db463;stroke:#4f9446}
+:root[data-theme=dark] .map .b.green{fill:#2f6b45;stroke:#3f8a5a}
+.map .closed{fill:color-mix(in srgb,var(--bad) 22%,transparent);stroke:var(--bad);stroke-dasharray:6 4}
 .map .walk{stroke:#fbfbf7;stroke-width:16;stroke-linecap:round;fill:none}
 :root[data-theme=dark] .map .walk{stroke:#44507a}
 .map .road{stroke:#c3c8d3;stroke-width:26;fill:none}
@@ -253,7 +271,8 @@ footer p{opacity:.85;font-size:14px;max-width:50em}
   .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:600px){
-  .flow,.rule,.f2{grid-template-columns:minmax(0,1fr)}
+  .flow,.rule,.f2,.tiers{grid-template-columns:minmax(0,1fr)}
+  .mini{flex-basis:170px}
   .chat{height:78vh}
   section{padding:54px 0}
   .day{min-height:52px;padding:3px}
@@ -300,30 +319,31 @@ footer p{opacity:.85;font-size:14px;max-width:50em}
 
 <div class="hero" id="top">
   <div class="wrap">
-    <div>
-      <h1>Ask about campus. Every answer shows who checked it.</h1>
-      <p class="lead">Opening hours, printers, food, prayer spaces, parking. Each answer is marked Official, Community verified or Unverified, with how many students confirmed it and when.</p>
-      <div class="tiers">
-        <div class="tier"><span class="dot" style="--c:var(--off)"></span><div><b>Official</b><span>Taken from university documentation. Students can still flag it as out of date.</span></div></div>
-        <div class="tier"><span class="dot" style="--c:var(--ver)"></span><div><b>Community verified</b><span>Submitted by a student, then confirmed by at least 5 others with 80% agreement.</span></div></div>
-        <div class="tier"><span class="dot" style="--c:var(--unv)"></span><div><b>Unverified</b><span>One student's report. Shown with a warning until enough classmates confirm it.</span></div></div>
-      </div>
-      <div class="stats" id="stats"></div>
-    </div>
-
+    <h1 class="one">Ask anything about Sunway campus, and see which answers students have confirmed.</h1>
     <div class="chat" id="ask" aria-label="Campus assistant chat">
       <div class="chat-top">
         <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#f29100"/><path d="M8 14.5l4 4 8-9" stroke="#233369" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <b>Campus assistant</b>
-        <small>Sample campus data</small>
+        <small>Sunway campus, Bandar Sunway</small>
       </div>
       <div class="log" id="log" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
       <form class="ask" id="askForm" autocomplete="off">
-        <input id="q" placeholder="Ask about printing, food, prayer rooms, parking…" aria-label="Your question" maxlength="200">
+        <input id="q" placeholder="Ask about printing, food, the surau, parking, events…" aria-label="Your question" maxlength="200">
         <button class="btn" type="submit">Ask</button>
       </form>
     </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="wrap">
+    <div class="tiers">
+      <div class="tier official"><span class="ln"></span><b>Official</b><span>From Sunway's own pages, linked in each answer. Students can still flag it as out of date.</span></div>
+      <div class="tier verified"><span class="ln"></span><b>Community verified</b><span>Submitted by a student, then confirmed by at least 5 others with 80% agreement.</span></div>
+      <div class="tier unverified"><span class="ln"></span><b>Unverified</b><span>One student's report. Shown with a warning until enough classmates confirm it.</span></div>
+    </div>
+    <div class="stats" id="stats"></div>
   </div>
 </div>
 
@@ -370,8 +390,8 @@ footer p{opacity:.85;font-size:14px;max-width:50em}
           <label>You are at<select id="from"></select></label>
           <label>Go to<select id="to"></select></label>
         </div>
-        <div class="mwrap"><svg class="map" id="map" viewBox="0 0 1000 560" role="img" aria-label="Campus map with walking route"></svg></div>
-        <p class="hint" style="margin-top:10px">Tap a building to set where you are. The map is a sample layout, not Sunway's real campus.</p>
+        <div class="mwrap"><svg class="map" id="map" viewBox="0 0 760 880" role="img" aria-label="Campus map with walking route"></svg></div>
+        <p class="hint" style="margin-top:10px">Tap a building to set where you are. Traced from the Sunway campus map; distances are approximate.</p>
       </div>
       <div class="panel">
         <div class="rsum" id="rsum" style="margin-top:0"></div>
@@ -439,11 +459,12 @@ footer p{opacity:.85;font-size:14px;max-width:50em}
 <footer>
   <div class="wrap">
     <b style="font:800 20px Archivo,sans-serif">CampusLoop</b>
-    <p>All places, hours and reports here are sample data for a demo campus. Votes and reports are saved in this browser only; a shared database would make them visible to every student.</p>
+    <p>Official answers come from Sunway's public pages, linked in each answer; check them before relying on hours. Student reports and vote counts are demo samples. Votes and new reports are saved in this browser only; a shared database would make them visible to every student.</p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><button class="x" type="button" id="mClose">Close</button><div id="mBody"></div></div></div>
 <div class="ping" id="ping" role="alert" aria-live="assertive"></div>
 
 <script>
@@ -451,23 +472,22 @@ footer p{opacity:.85;font-size:14px;max-width:50em}
 /* ---------- Knowledge base (sample data) ---------- */
 const TOPICS = {
   printing:'Printing', study:'Study spaces', food:'Food & dining', prayer:'Prayer rooms',
-  parking:'Parking & transport', sports:'Sports & gym', wifi:'Wi-Fi & IT', health:'Health & counselling',
+  parking:'Parking & transport', sports:'Sports & gym', wifi:'Wi-Fi & IT',
   admin:'Student services', clubs:'Clubs & events', housing:'Housing'
 };
 
 /* Words that point to each topic. The assistant maps a question to a topic through these. */
 const KEYWORDS = {
   printing:'print printing printer printers photocopy copy scan scanner documents document',
-  study:'study quiet silent library revise revision desk outlet outlets plug books focus',
-  food:'food eat eating lunch dinner breakfast cafe cafeteria canteen halal coffee hungry microwave meal snack late',
-  prayer:'pray prayer surau musolla musalla mosque solat salah jumuah jummah friday wudu ablution',
+  study:'study quiet silent library revise revision desk outlet outlets plug books focus mezzanine late night open hours',
+  food:'food eat eating lunch dinner breakfast cafe cafeteria canteen halal coffee hungry meal snack fresco galley athanor madeleine boulevard vegetarian',
+  prayer:'pray prayer surau musolla mushollah musalla mosque masjid solat salah jumuah jummah friday wudu ablution',
   parking:'park parking car lot permit shuttle bus transport drive motorbike',
-  sports:'gym sport sports pool swim workout exercise fitness court',
+  sports:'gym sungym sport sports pool swim workout exercise fitness court football field badminton basketball',
   wifi:'wifi wi-fi internet network eduroam laptop password connect it',
-  health:'health doctor clinic sick nurse medical counselling counseling stress mental therapy',
-  admin:'registrar enrol enroll enrolment transcript id card fees student services office',
+  admin:'student hub services office help enquiry counter basement',
   clubs:'club clubs society societies event events volunteer',
-  housing:'housing hostel dorm residence accommodation laundry room'
+  housing:'housing hostel dorm residence accommodation sun-u apartment'
 };
 
 const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
@@ -475,38 +495,34 @@ function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0
 
 /* src: official = from university documentation; student = submitted by a student */
 const SEED = [
-  {id:'o-print', src:'official', topic:'printing', place:'Library, Level 1 printing room', claim:'Open 8 AM to 10 PM every day. Pay with your student ID card; top up at the kiosk by the door.', agree:14, dispute:1, last:day(1), doc:'Library services guide'},
-  {id:'s-print-wknd', src:'student', topic:'printing', place:'Library, Level 1 printing room', claim:'The printing room closes at 9 PM on weekends, not 10 PM.', agree:2, dispute:0, last:day(0), conflict:'o-print', by:'Aisyah R.', tags:'weekend saturday sunday night late close closes'},
-  {id:'s-print-b1', src:'student', topic:'printing', place:'Engineering Block, B1 corridor', claim:'The two printers in the Engineering basement work until midnight and almost never have a queue.', agree:9, dispute:1, last:day(3), by:'Daniel T.', tags:'late night after midnight evening'},
+  {id:'o-print', src:'official', topic:'printing', place:'Tun Hussein Onn Sunway Library, Levels B1, G and M', when:'During library hours', claim:'Four printers: two on B1, one on G and one on M. Print from your student account with ApeosWare Print; the credit top-up machine is in the B1 printing room.', agree:14, dispute:1, last:day(1), doc:'Library FAQ', url:'https://library.sunway.edu.my/FAQ9', room:'univ'},
+  {id:'s-print-cash', src:'student', sample:true, topic:'printing', place:'Library, B1 printing room', when:'Any time', claim:'The B1 top-up machine only takes notes, so bring cash.', agree:2, dispute:0, last:day(0), tags:'top up topup cash credit'},
 
-  {id:'o-study', src:'official', topic:'study', place:'Main Library, Levels 2 to 4', claim:'Open 8 AM to midnight on weekdays and 9 AM to 9 PM on weekends. Open 24 hours during exam weeks. Group rooms are booked online.', agree:11, dispute:0, last:day(2), doc:'Library opening hours'},
-  {id:'s-study-l4', src:'student', topic:'study', place:'Main Library, Level 4', claim:'Level 4 is the real silent floor and has a power socket at every desk. Level 2 gets noisy after 6 PM.', agree:15, dispute:1, last:day(1), by:'Mei Ling', tags:'quiet silent socket power charge'},
+  {id:'o-study', src:'official', topic:'study', place:'Tun Hussein Onn Sunway Library', when:'8 AM–10 PM weekdays; Mezzanine until 3 AM', claim:'Main entrance: 8 AM to 10 PM on weekdays, 10 AM to 4 PM on weekends and public holidays (Sundays vary, check LibCal). The Mezzanine level stays open until 3 AM daily.', agree:11, dispute:0, last:day(2), doc:'Library general information guide', url:'https://library.sunway.edu.my/ld.php?content_id=52241510', room:'univ'},
+  {id:'s-mezz-2am', src:'student', sample:true, topic:'study', place:'Library, Mezzanine level', when:'Until 2 AM', claim:'The Mezzanine now closes at 2 AM, not 3 AM.', agree:2, dispute:0, last:day(0), conflict:'o-study', tags:'close closes late night 2am 3am'},
+  {id:'s-mezz-quiet', src:'student', sample:true, topic:'study', place:'Library, Mezzanine level', when:'After 10 PM', claim:'The Mezzanine is the quietest place to study after 10 PM. Bring a charger.', agree:15, dispute:1, last:day(1), tags:'quiet silent night late'},
 
-  {id:'o-food', src:'official', topic:'food', place:'Student Hub, Ground floor food court', claim:'The food court is open 7:30 AM to 9 PM on weekdays. All outlets are halal certified.', agree:8, dispute:0, last:day(4), doc:'Campus dining page'},
-  {id:'s-food-late', src:'student', topic:'food', place:'Student Hub, Level 1 café', claim:'The café upstairs in the Student Hub keeps serving hot halal food until 11 PM, even after the food court closes.', agree:6, dispute:1, last:day(2), by:'Haziq', tags:'late night after evening dinner'},
-  {id:'s-microwave', src:'student', topic:'food', place:'Student Hub, Ground floor beside the lifts', claim:'There are three free microwaves beside the lifts for heating up food you bring from home.', agree:7, dispute:0, last:day(5), by:'Priya', tags:'microwave heat bring home lunch'},
+  {id:'o-food', src:'official', topic:'food', place:'University Foyer, ground floor, opposite the library main entrance', when:'Hours not listed', claim:'Fresco cafeteria. All food is halal, with vegetarian options.', agree:8, dispute:0, last:day(3), doc:'Campus eateries guide', url:'https://sunwayuniversity.edu.my/sites/default/files/documents/Eateries%20and%20Cafe%20Guide.pdf', room:'foyer'},
+  {id:'o-food2', src:'official', topic:'food', place:'Sunway College North Building', when:'Hours not listed', claim:'The Galley, the Sunway College cafeteria, serves Thai and Indian dishes among others. Also on campus: ATHANOR (Level 6, West University building, run by hospitality students), and Madeleine Café and The Boulevard (South College building).', agree:6, dispute:0, last:day(4), doc:'Campus eateries guide', url:'https://sunwayuniversity.edu.my/sites/default/files/documents/Eateries%20and%20Cafe%20Guide.pdf', room:'north'},
+  {id:'s-food-rush', src:'student', sample:true, topic:'food', place:'Fresco and The Galley', when:'12–2 PM rush', claim:'Fresco is packed from 12 to 2 PM; The Galley is usually quicker at lunch.', agree:7, dispute:1, last:day(2), tags:'busy crowded lunch queue'},
 
-  {id:'o-prayer', src:'official', topic:'prayer', place:'Block C, Level 2 surau', claim:'Separate prayer rooms for men and women with ablution areas. Open from Fajr to Isha daily.', agree:10, dispute:0, last:day(1), doc:'Student facilities map', room:'blkC'},
-  {id:'s-prayer-b3', src:'student', topic:'prayer', place:'Block E, Level 3 musolla', claim:'The small musolla on Block E Level 3 is much less crowded than the main surau, especially for Duhr.', agree:8, dispute:0, last:day(2), by:'Faris', tags:'crowded quiet duhr empty', room:'blkE'},
-  {id:'s-masjid', src:'student', topic:'prayer', place:'Masjid outside the main gate', claim:'The masjid just outside the main gate holds Jumuah at 1:15 PM and is about a 6 minute walk from the Student Hub.', agree:3, dispute:0, last:day(1), by:'Umar', tags:'masjid mosque jumuah friday', room:'masjid'},
+  {id:'o-prayer', src:'official', topic:'prayer', place:'Sunway University, Mezzanine level', when:'Daily, hours not listed', claim:'On-campus surau. Nearby mosques listed by the university: Masjid Al-Husna (near Sunway Pyramid) and Masjid Al-Amin (Bandar Sunway).', agree:10, dispute:0, last:day(1), doc:'Around Sunway City', url:'https://sunwayuniversity.edu.my/facilities/around-sunway-city', room:'univ'},
+  {id:'s-prayer-duhr', src:'student', sample:true, topic:'prayer', place:'Surau, Mezzanine level', when:'Weekdays at Duhr', claim:'The surau fills up at Duhr on weekdays; going 10 minutes after the start is easier.', agree:8, dispute:0, last:day(2), tags:'crowded busy duhr full', room:'univ'},
 
-  {id:'o-park', src:'official', topic:'parking', place:'Car Park C, beside the Sports Centre', claim:'A student parking permit is required Monday to Saturday. Parking is free on Sundays and public holidays.', agree:5, dispute:1, last:day(9), doc:'Parking regulations'},
-  {id:'s-park-wknd', src:'student', topic:'parking', place:'Car Park C', claim:'Car Park C is free all weekend, Saturday included.', agree:2, dispute:7, last:day(6), conflict:'o-park', by:'Anonymous student', tags:'free weekend saturday sunday'},
-  {id:'s-shuttle', src:'student', topic:'parking', place:'Main gate shuttle stop', claim:'The shuttle to the train station runs every 15 minutes at peak times but only every 40 minutes after 7 PM.', agree:4, dispute:0, last:day(3), by:'Kavin', tags:'shuttle bus train station night evening'},
+  {id:'o-gym', src:'official', topic:'sports', place:'Sunway University Residence, by canopy walk from the university Mezzanine', when:'Hours not listed', claim:'SunGym. The FIFA-certified football field is opposite the University Foyer.', agree:6, dispute:0, last:day(5), doc:'Campus tour guide', url:'https://sunwayuniversity.edu.my/sites/default/files/d7/pdf/General%20-%20Sunway%20University%20Campus%20Tour%20Guide.pdf', room:'sunu'},
+  {id:'s-gym-am', src:'student', sample:true, topic:'sports', place:'SunGym', when:'Before 9 AM', claim:'SunGym is emptiest before 9 AM.', agree:11, dispute:0, last:day(1), tags:'busy crowded empty quiet best time'},
 
-  {id:'o-gym', src:'official', topic:'sports', place:'Sports Centre', claim:'The gym is open 7 AM to 10 PM with a student ID. The pool closes at 8 PM.', agree:6, dispute:0, last:day(7), doc:'Sports Centre rules'},
-  {id:'s-gym-am', src:'student', topic:'sports', place:'Sports Centre gym', claim:'The gym is almost empty before 8 AM and after 9 PM. Avoid 5 PM to 7 PM.', agree:11, dispute:0, last:day(1), by:'Jason', tags:'busy crowded empty quiet best time'},
+  {id:'o-wifi', src:'official', topic:'wifi', place:'Student Hub, University Building, Basement 1', when:'Wi-Fi 24 hours', claim:'Wi-Fi runs 24 hours in campus buildings. Report Wi-Fi problems at the Student Hub.', agree:7, dispute:0, last:day(3), doc:'Campus tour guide', url:'https://sunwayuniversity.edu.my/sites/default/files/d7/pdf/General%20-%20Sunway%20University%20Campus%20Tour%20Guide.pdf', room:'univ'},
+  {id:'s-wifi-foyer', src:'student', sample:true, topic:'wifi', place:'University Foyer tables', when:'Daytime', claim:'Wi-Fi is weak at the Foyer tables; the library is better.', agree:3, dispute:1, last:day(2), tags:'weak slow drops'},
 
-  {id:'o-wifi', src:'official', topic:'wifi', place:'Whole campus', claim:'Connect to eduroam with your student email and password. The IT Help Desk is in the Library, Level 1.', agree:7, dispute:0, last:day(6), doc:'IT services guide'},
-  {id:'s-wifi-laundry', src:'student', topic:'wifi', place:'Residence laundry room', claim:'Wi-Fi drops completely in the residence laundry room; the guest network works better there.', agree:3, dispute:1, last:day(2), by:'Nur', tags:'drops slow laundry hostel'},
+  {id:'o-park', src:'official', topic:'parking', place:'Campus car parks, south side', when:'Rates not listed', claim:'On-campus parking is available. Rates are not published on the pages we checked.', agree:5, dispute:1, last:day(6), doc:'Sunway College campus page', url:'https://sunwaycollege.edu.my/campus-life/our-campus', room:'park'},
+  {id:'s-park-full', src:'student', sample:true, topic:'parking', place:'Car park by SUN-U Apartment', when:'Full by 9 AM', claim:'The car park by SUN-U Apartment is full by 9 AM on weekdays.', agree:4, dispute:0, last:day(1), tags:'full morning space'},
+  {id:'s-park-free', src:'student', sample:true, topic:'parking', place:'Campus car parks', when:'Weekends', claim:'Parking is free on weekends.', agree:2, dispute:7, last:day(5), tags:'free weekend saturday sunday'},
 
-  {id:'o-health', src:'official', topic:'health', place:'Wellness Centre, Block B Ground floor', claim:'Free GP consultations and counselling for students. Book online; walk-in hours are 9 AM to 12 PM.', agree:5, dispute:0, last:day(8), doc:'Wellness Centre page'},
-  {id:'s-health-early', src:'student', topic:'health', place:'Wellness Centre', claim:'Walk-in slots usually run out by 10 AM. Arrive before 9 to be seen the same morning.', agree:4, dispute:0, last:day(1), by:'Sarah', tags:'walk-in queue early morning'},
-
-  {id:'o-admin', src:'official', topic:'admin', place:'Student Services Centre, Block A Level 1', claim:'Transcripts, enrolment letters and replacement ID cards. Open 9 AM to 5 PM on weekdays.', agree:4, dispute:0, last:day(10), doc:'Student Services page'},
-  {id:'o-clubs', src:'official', topic:'clubs', place:'Student Hub, Level 2', claim:'The Clubs and Societies office lists every club. The clubs fair runs in the first two weeks of each semester.', agree:3, dispute:0, last:day(12), doc:'Student life handbook'},
-  {id:'o-housing', src:'official', topic:'housing', place:'Residence Office, Residence Block 1', claim:'Room changes and maintenance requests go through the residence portal. The office is open 9 AM to 6 PM.', agree:3, dispute:0, last:day(11), doc:'Residence handbook'}
-];
+  {id:'o-admin', src:'official', topic:'admin', place:'Student Hub, University Building, Basement 1', when:'Hours not listed', claim:'The Student Hub is in the University Building, Basement 1.', agree:4, dispute:0, last:day(7), doc:'Campus tour guide', url:'https://sunwayuniversity.edu.my/sites/default/files/d7/pdf/General%20-%20Sunway%20University%20Campus%20Tour%20Guide.pdf', room:'univ'},
+  {id:'o-clubs', src:'official', topic:'clubs', place:'Student organisations page', when:'See the events calendar', claim:'Sunway lists its student organisations and their signature events on the student portal. Upcoming events are in the calendar below.', agree:3, dispute:0, last:day(8), doc:'Student organisations', url:'https://student.sunway.edu.my/campus-life/student-organisations'},
+  {id:'o-housing', src:'official', topic:'housing', place:'Sun-U Residence, by Jalan Lagoon Selatan', when:'Hours not listed', claim:'Sunway University Residence, home of SunGym, linked to the university building by a canopy walk.', agree:3, dispute:0, last:day(9), doc:'Campus tour guide', url:'https://sunwayuniversity.edu.my/sites/default/files/d7/pdf/General%20-%20Sunway%20University%20Campus%20Tour%20Guide.pdf', room:'sunu'}
+].map(k => k.sample ? {by:'Sample student', ...k} : k);
 
 /* ---------- Saved state (this browser only) ---------- */
 const LS = 'campusloop.v1';
@@ -618,18 +634,47 @@ function answerCard(k, primary){
   else if (disputed(k)) warn = `<div class="warn">Most students who checked say this is wrong. Do not rely on it.</div>`;
   else if (k.conflict && t !== 'verified') warn = `<div class="warn">This contradicts the official answer. It will not replace it unless enough students confirm it.</div>`;
   else if (t === 'unverified') warn = `<div class="warn">Only reported by one student so far. Check before you rely on it.</div>`;
-  return `<div class="ans ${primary ? 'primary ' : ''}${t}">
+  return `<div class="ans ${primary ? 'primary ' : ''}${disputed(k) ? 'disputed' : t}"><span class="ln"></span>
     <div>${badge(k)}</div>
     <dl class="facts">
-      <dt>Location</dt><dd>${esc(k.place || 'Not given')}</dd>
+      <dt>When</dt><dd>${esc(k.when || 'Not listed')}</dd>
+      <dt>Where</dt><dd>${esc(k.place || 'Not given')}</dd>
       <dt>Answer</dt><dd class="claim">${esc(k.claim)}</dd>
-      <dt>Source</dt><dd>${k.src === 'official' ? esc(k.doc) : 'Student report' + (k.by ? ' by ' + esc(k.by) : '')}</dd>
+      <dt>Source</dt><dd>${k.src === 'official' ? (k.url ? `<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.doc)}</a>` : esc(k.doc)) : 'Student report' + (k.by ? ' by ' + esc(k.by) : '') + (k.sample ? ' (demo sample)' : '')}</dd>
       <dt>Confirmation</dt><dd>${c.agree} student${c.agree === 1 ? '' : 's'} agree${c.agree === 1 ? 's' : ''}${c.dispute ? ', ' + c.dispute + ' dispute' : ''}</dd>
       <dt>Last verified</dt><dd>${ago(c.last)}</dd>
       <dt>Confidence</dt><dd>${meter(conf)}</dd>
     </dl>${warn}${k.room ? `<button class="link" data-route="${esc(k.room)}">Show walking route on the map</button>` : ''}${voteRow(k)}
   </div>`;
 }
+
+function shortWhen(e){
+  if (e.month) return parse(e.month + '-01').toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+  const o = {day:'numeric', month:'short'}, a = parse(e.start).toLocaleDateString('en-GB', o);
+  return (e.end && e.end !== e.start ? a + '–' + parse(e.end).toLocaleDateString('en-GB', o) : a) + (e.time ? ', ' + e.time : '');
+}
+function mini(k){
+  const ev = !!k.title, t = disputed(k) ? 'disputed' : (ev && k.src === 'official' ? 'official' : tier(k));
+  const when = ev ? shortWhen(k) : (k.when || 'Not listed'), where = k.place || 'Not listed';
+  const what = (ev ? k.title : k.claim) + ' (' + (t === 'disputed' ? 'Disputed' : LABEL[t]) + ')';
+  return `<button type="button" class="mini ${t}" data-open="${esc(k.id)}" aria-label="${esc(what)}. When: ${esc(when)}. Where: ${esc(where)}." title="${esc(what)}">
+    <span class="ln"></span><small>When</small><b>${esc(when)}</b><small>Where</small><b>${esc(where)}</b></button>`;
+}
+/* details sheet */
+let modalId = null;
+function renderModal(){
+  const m = document.getElementById('modal'), k = modalId && byId(modalId);
+  if (!k) { m.hidden = true; return; }
+  document.getElementById('mBody').innerHTML = k.title ? evCard(k) : answerCard(k, true);
+  m.hidden = false;
+}
+function openModal(id){ modalId = id; renderModal(); document.getElementById('mClose').focus(); }
+function closeModal(){ modalId = null; document.getElementById('modal').hidden = true; }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { openModal(o.dataset.open); return; }
+  if (e.target.id === 'modal' || e.target.id === 'mClose' || (e.target.closest('#modal') && e.target.closest('[data-route],[data-add],[data-go]'))) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalId) closeModal(); });
 
 function botReply(q){
   const lq = q.toLowerCase();
@@ -643,17 +688,16 @@ function botReply(q){
   if (!r) return `<div class="bubble">I don't have anything on that yet. If you know the answer from experience, add it and other students can confirm it.
     <br><button class="link" data-add="" data-claim="${esc(q)}">Add a report about this</button></div>`;
   const t = tier(r.primary);
-  const intro = t === 'official' ? `Here's the official answer for <b>${esc(TOPICS[r.topic])}</b>, with what students say about it.`
-    : `There's no official answer for this, but students have reported it.`;
-  return `<div class="bubble">${intro}</div>${answerCard(r.primary, true)}
-    ${r.others.length ? `<div class="sub">Also reported by students</div>${r.others.map(k => answerCard(k, false)).join('')}` : ''}
+  const intro = t === 'official' ? `<b>${esc(TOPICS[r.topic])}</b>: the official answer first, then what students report. Tap a card for details.`
+    : `There's no official answer for this, but students have reported it. Tap a card for details.`;
+  return `<div class="bubble">${intro}</div><div class="minirow">${[r.primary, ...r.others].map(mini).join('')}</div>
     <button class="link" data-add="${esc(r.topic)}">Know something different? Add a report</button>`;
 }
 
 /* ---------- Chat ---------- */
 let chat = [];
 const log = document.getElementById('log');
-const SUGGEST = ['Where can I print documents after 8 PM?', 'When is the next prayer?', 'What society events are coming up?', 'Where can I study quietly?', 'Is there a less crowded prayer room?', 'Is parking free on weekends?', 'Where can I get food late at night?'];
+const SUGGEST = ['Where can I print documents after 8 PM?', 'When is the next prayer?', 'What society events are coming up?', 'Is the library open late?', 'Where is the surau?', 'Is parking free on weekends?', 'Where can I get halal food?'];
 
 function renderChat(){
   log.innerHTML = `<div class="msg bot"><div class="bubble">Hi! Ask me anything about campus. I'll tell you what's official, what students have confirmed, and what's still unverified.</div></div>`
@@ -708,7 +752,7 @@ function renderStats(){
      <div><b>${st.filter(k => tier(k) === 'unverified').length}</b><span>awaiting checks</span></div>
      <div><b>${votes}</b><span>student votes</span></div>`;
 }
-function renderAll(){ renderChat(); renderBoard(); renderStats(); renderMap(); renderCal(); }
+function renderAll(){ renderChat(); renderBoard(); renderStats(); renderMap(); renderCal(); if (modalId) renderModal(); }
 
 document.getElementById('search').addEventListener('input', renderBoard);
 topicSel.addEventListener('change', renderBoard);
@@ -862,53 +906,52 @@ function checkReminders(){
 }
 setInterval(checkReminders, 15000);
 
-/* ---------- Campus map and walking routes (sample campus) ---------- */
-const M_PER_UNIT = 0.6, WALK_M_PER_MIN = 75;
+/* ---------- Campus map and walking routes (traced from the Sunway campus map; approximate) ---------- */
+const M_PER_UNIT = 0.45, WALK_M_PER_MIN = 75;
 const BUILDINGS = [
-  {id:'lib',  name:'Main Library',        x:70,  y:50,  w:210, h:125, door:[180,175]},
-  {id:'eng',  name:'Engineering',    x:330, y:55,  w:170, h:105, door:[420,160]},
-  {id:'hub',  name:'Student Hub',          x:560, y:50,  w:200, h:125, door:[660,175]},
-  {id:'blkA', name:'Block A',  sub:'Student Services', x:70,  y:250, w:170, h:95, door:[180,250]},
-  {id:'blkB', name:'Block B',  sub:'Wellness Centre',  x:330, y:250, w:150, h:95, door:[420,250]},
-  {id:'blkC', name:'Block C',  sub:'Surau, Level 2',   x:500, y:250, w:140, h:95, door:[530,250], pray:true},
-  {id:'blkE', name:'Block E',  sub:'Musolla, Level 3', x:740, y:250, w:130, h:95, door:[800,250], pray:true},
-  {id:'res',  name:'Residences',           x:70,  y:420, w:220, h:110, door:[180,420]},
-  {id:'park', name:'Car Park C',           x:330, y:420, w:180, h:110, door:[420,420]},
-  {id:'sport',name:'Sports Centre',        x:560, y:420, w:200, h:110, door:[660,420]},
-  {id:'masjid',name:'Masjid',  sub:'Off campus', x:850, y:430, w:125, h:100, door:[900,430], pray:true}
+  {id:'sunu',  name:'Sun-U Residence', sub:'SunGym', x:40, y:55, w:130, h:100, door:[170,108], link:'w1'},
+  {id:'lagoon',name:'Lagoon View', sub:'Condo, off campus', x:40, y:180, w:130, h:85, door:[170,225], link:'w2', off:true},
+  {id:'field', name:'Football field', sub:'FIFA-certified', x:290, y:50, w:190, h:165, door:[385,215], link:'n1', green:true},
+  {id:'courts',name:'Courts', x:500, y:50, w:150, h:150, door:[575,200], link:'n2', green:true},
+  {id:'univ',  name:'Sunway University', sub:'Library · Surau (Mezzanine) · Student Hub (B1)', x:290, y:262, w:390, h:90, door:[290,307], link:'w3', pray:true},
+  {id:'foyer', name:'University Foyer', sub:'Fresco cafeteria', x:380, y:362, w:170, h:48, door:[465,410], link:'s1'},
+  {id:'grad',  name:'Graduate Centre', sub:'Closed for renovation', x:40, y:420, w:150, h:100, door:[190,470], link:'w4'},
+  {id:'south', name:'Sunway College South', sub:'Madeleine Café · The Boulevard', x:290, y:440, w:390, h:85, door:[290,470], link:'w4'},
+  {id:'north', name:'Sunway College North', sub:'The Galley cafeteria', x:290, y:572, w:390, h:80, door:[290,612], link:'w6'},
+  {id:'siseast',name:'SIS East Building', x:40, y:575, w:130, h:80, door:[170,612], link:'w6'},
+  {id:'park',  name:'Car park', x:290, y:680, w:390, h:40, door:[475,680], link:'p1'},
+  {id:'sunuapt',name:'SUN-U Apartment', x:290, y:745, w:390, h:75, door:[290,782], link:'w8'},
+  {id:'sis',   name:'Sunway International School', sub:'Off limits to university students', x:20, y:700, w:160, h:150, door:[180,782], link:'w8'}
 ];
-const ROOMS = {
-  blkC:{name:'Block C surau (Level 2)', kb:'o-prayer', note:'Separate rooms for men and women, ablution areas'},
-  blkE:{name:'Block E musolla (Level 3)', kb:'s-prayer-b3', note:'Smaller and usually less crowded'},
-  masjid:{name:'Masjid outside the main gate', kb:'s-masjid', note:'Jumuah prayers on Fridays'}
-};
-/* walkway junctions */
-const J = {a1:[180,212], a2:[305,212], a3:[420,212], a4:[530,212], a5:[660,212], a6:[800,212], a7:[900,212],
-           b1:[180,385], b2:[305,385], b3:[420,385], b4:[530,385], b5:[660,385], b6:[800,385], b7:[900,385]};
-const EDGES = [['a1','a2'],['a2','a3'],['a3','a4'],['a4','a5'],['a5','a6'],['a6','a7'],
-               ['b1','b2'],['b2','b3'],['b3','b4'],['b4','b5'],['b5','b6'],['b6','b7'],
-               ['a2','b2'],['a4','b4'],['a6','b6'],['a7','b7']];
+const ROOMS = { univ:{name:'Surau, Mezzanine level, Sunway University', kb:'o-prayer', note:'On campus'} };
+const OFFSITE = [
+  {name:'Masjid Al-Husna', note:'Near Sunway Pyramid, off campus', q:'Masjid Al-Husna Bandar Sunway'},
+  {name:'Masjid Al-Amin', note:'Bandar Sunway, off campus', q:'Masjid Al-Amin Bandar Sunway'}
+];
+/* walkway junctions: main north-south walkway (x 215), the east road (x 700) and four cross paths */
+const J = {w0:[215,40], w1:[215,108], w2:[215,225], n0:[215,238], w3:[215,307], w4:[215,470], s0:[215,428], m0:[215,548], w6:[215,612], p0:[215,666], w8:[215,782],
+           n1:[385,238], n3:[475,238], n2:[575,238], e1:[700,238], s1:[465,428], e2:[700,428], m1:[700,548], p1:[475,666], e3:[700,666]};
+const EDGES = [['w0','w1'],['w1','w2'],['w2','n0'],['n0','w3'],['w3','s0'],['s0','w4'],['w4','m0'],['m0','w6'],['w6','p0'],['p0','w8'],
+               ['n0','n1'],['n1','n3'],['n3','n2'],['n2','e1'],['s0','s1'],['s1','e2'],['m0','m1'],['p0','p1'],['p1','e3'],
+               ['e1','e2'],['e2','m1'],['m1','e3']];
+const GATES = ['e1','e2','m1','e3'];
 const NODES = {...J};
-for (const b of BUILDINGS) {
-  NODES[b.id] = b.door;
-  const row = b.door[1] <= 250 ? 'a' : 'b';
-  const j = Object.keys(J).filter(k => k[0] === row).sort((p, q) => Math.abs(J[p][0] - b.door[0]) - Math.abs(J[q][0] - b.door[0]))[0];
-  EDGES.push([b.id, j]);
-}
+for (const b of BUILDINGS) { NODES[b.id] = b.door; EDGES.push([b.id, b.link]); }
 const dist = (p, q) => Math.hypot(NODES[p][0] - NODES[q][0], NODES[p][1] - NODES[q][1]);
 const ADJ = {};
 for (const [p, q] of EDGES) { (ADJ[p] = ADJ[p] || []).push(q); (ADJ[q] = ADJ[q] || []).push(p); }
+const isB = id => BUILDINGS.some(b => b.id === id);
 function route(from, to){                      // Dijkstra on the walkway graph
   const D = {[from]:0}, prev = {}, todo = new Set(Object.keys(NODES));
   while (todo.size) {
     let u = null; for (const n of todo) if (D[n] != null && (u == null || D[n] < D[u])) u = n;
     if (u == null || u === to) break;
     todo.delete(u);
-    for (const v of ADJ[u] || []) { if (BUILDINGS.some(b => b.id === v) && v !== to) continue;   // don't walk through buildings
+    for (const v of ADJ[u] || []) { if (isB(v) && v !== to) continue;   // never walk through a building
       const nd = D[u] + dist(u, v); if (D[v] == null || nd < D[v]) { D[v] = nd; prev[v] = u; } }
   }
   const path = [to]; while (path[0] !== from && prev[path[0]]) path.unshift(prev[path[0]]);
-  const m = Math.round(D[to] * M_PER_UNIT);
+  const m = Math.round((D[to] || 0) * M_PER_UNIT);
   return {path, m, min: Math.max(1, Math.round(m / WALK_M_PER_MIN))};
 }
 const NODES_LABEL = id => BUILDINGS.find(b => b.id === id)?.name || id;
@@ -919,56 +962,58 @@ function directions(path){
   const heading = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1]; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : (dy > 0 ? 'south' : 'north'); };
   let segStart = 0;
   for (let i = 1; i < pts.length; i++) {
-    const last = i === pts.length - 1;
-    const turnHere = !last && heading(pts[i-1], pts[i]) !== heading(pts[i], pts[i+1]);
+    const last = i === pts.length - 1, turnHere = !last && heading(pts[i-1], pts[i]) !== heading(pts[i], pts[i+1]);
     if (turnHere || last) {
       let len = 0; for (let k = segStart; k < i; k++) len += Math.hypot(pts[k+1][0] - pts[k][0], pts[k+1][1] - pts[k][1]);
-      const h = heading(pts[segStart], pts[i]);
-      steps.push({h, m: Math.round(len * M_PER_UNIT / 5) * 5 || 5});
+      steps.push({h: heading(pts[segStart], pts[i]), m: Math.round(len * M_PER_UNIT / 5) * 5 || 5});
       segStart = i;
     }
   }
   const turn = (a, b) => { const o = ['north', 'east', 'south', 'west']; return (o.indexOf(b) - o.indexOf(a) + 4) % 4 === 1 ? 'right' : 'left'; };
-  return steps.map((s, i) => i === 0 ? `Leave ${esc(NODES_LABEL(path[0]))} heading ${s.h} for about ${s.m} m` : `Turn ${turn(steps[i-1].h, s.h)} and walk ${s.h} for about ${s.m} m`)
+    return steps.map((s, i) => i === 0 ? `Leave ${esc(NODES_LABEL(path[0]))} heading ${s.h} for about ${s.m} m` : `Turn ${turn(steps[i-1].h, s.h)} and walk ${s.h} for about ${s.m} m`)
     .concat(`Arrive at ${esc(ROOMS[path.at(-1)]?.name || NODES_LABEL(path.at(-1)))}`);
 }
 
 const fromSel = document.getElementById('from'), toSel = document.getElementById('to');
-fromSel.innerHTML = BUILDINGS.filter(b => b.id !== 'masjid').map(b => `<option value="${b.id}">${esc(b.name)}${b.sub ? ' (' + esc(b.sub) + ')' : ''}</option>`).join('');
-fromSel.value = 'hub';
-toSel.innerHTML = `<option value="nearest">Nearest prayer space</option>` + BUILDINGS.map(b => `<option value="${b.id}">${esc(b.name)}${b.sub ? ' (' + esc(b.sub) + ')' : ''}</option>`).join('');
+const opt = b => `<option value="${b.id}">${esc(b.name)}${b.sub && !b.off ? ' (' + esc(b.sub) + ')' : ''}</option>`;
+fromSel.innerHTML = BUILDINGS.filter(b => !b.off && !b.green).map(opt).join('');
+fromSel.value = 'north';
+toSel.innerHTML = `<option value="nearest">Nearest prayer space</option>` + BUILDINGS.filter(b => !b.off).map(opt).join('');
 
 function renderMap(){
-  const from = fromSel.value, to = toSel.value === 'nearest' ? nearestPrayer().id : toSel.value;
+  const from = NODES[fromSel.value] ? fromSel.value : (fromSel.value = 'north');
+  const to = toSel.value === 'nearest' ? nearestPrayer().id : (NODES[toSel.value] ? toSel.value : 'univ');
   const r = from === to ? {path:[from], m:0, min:0} : route(from, to);
-  const line = (p, q, c) => `<line class="${c}" x1="${NODES[p][0]}" y1="${NODES[p][1]}" x2="${NODES[q][0]}" y2="${NODES[q][1]}"/>`;
+  const line = (p, q) => `<line class="walk" x1="${NODES[p][0]}" y1="${NODES[p][1]}" x2="${NODES[q][0]}" y2="${NODES[q][1]}"/>`;
   const svg = document.getElementById('map');
   svg.innerHTML = `
-    <path class="road" d="M985 0 V560"/>
-    <text x="968" y="40" class="s" transform="rotate(90 968 40)">Main road</text>
-    ${EDGES.filter(([p, q]) => J[p] && J[q]).map(([p, q]) => line(p, q, 'walk')).join('')}
-    ${EDGES.filter(([p, q]) => !(J[p] && J[q])).map(([p, q]) => line(p, q, 'walk')).join('')}
-    ${BUILDINGS.map(b => `<g data-b="${b.id}"><rect class="b${b.pray ? ' pray' : ''}${b.id === from ? ' start' : ''}${b.id === to ? ' dest' : ''}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"><title>${esc(b.name)}</title></rect>
-      <text x="${b.x + 12}" y="${b.y + 28}">${b.pray ? '' : ''}${esc(b.name)}</text>${b.sub ? `<text class="s" x="${b.x + 12}" y="${b.y + 48}">${esc(b.sub)}</text>` : ''}</g>`).join('')}
+    <path class="road" d="M0 13 H760"/><text x="250" y="18" class="s" style="fill:var(--ink)">Jalan Lagoon Selatan</text>
+    <path class="road" d="M744 0 V880"/><text x="738" y="330" class="s" style="fill:var(--ink)" transform="rotate(90 738 330)">Jalan PJS 11/15</text>
+    ${EDGES.map(([p, q]) => line(p, q)).join('')}
+    <rect class="closed" x="40" y="532" width="160" height="30" rx="6"/><text class="s" x="48" y="552" style="fill:var(--bad)">Closed for renovation</text>
+    <text class="s" x="132" y="300">Taxi stand</text>
+    ${GATES.map(g => `<text class="s" x="${J[g][0] + 6}" y="${J[g][1] - 8}">Gate</text>`).join('')}
+    ${BUILDINGS.map(b => `<g data-b="${b.id}"><rect class="b${b.green ? ' green' : ''}${b.pray ? ' pray' : ''}${b.id === from ? ' start' : ''}${b.id === to ? ' dest' : ''}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"><title>${esc(b.name)}</title></rect>
+      <text x="${b.x + 10}" y="${b.y + 24}">${esc(b.name)}</text>${b.sub ? `<text class="s" x="${b.x + 10}" y="${b.y + 42}">${esc(b.sub)}</text>` : ''}</g>`).join('')}
     ${r.path.length > 1 ? `<polyline class="route" points="${r.path.map(n => NODES[n].join(',')).join(' ')}"/>` : ''}
     <circle cx="${NODES[from][0]}" cy="${NODES[from][1]}" r="11" fill="var(--blue)" stroke="#fff" stroke-width="4"/>
-    <text x="${NODES[from][0] + 14}" y="${NODES[from][1] - 12}" style="fill:var(--blue);font-weight:700">You</text>
-    <path d="M${NODES[to][0]} ${NODES[to][1]} l-11 -20 a12 12 0 1 1 22 0 z" fill="var(--coral)" stroke="#fff" stroke-width="2"/>
-    <text x="40" y="545" class="s">≈ 60 m</text><line x1="40" y1="530" x2="140" y2="530" stroke="var(--mute)" stroke-width="2"/>`;
-  const wrap = svg.parentElement, sx = (NODES[from][0] + NODES[to][0]) / 2 / 1000 * svg.clientWidth;
-  wrap.scrollLeft = Math.max(0, sx - wrap.clientWidth / 2);
+    <text x="${NODES[from][0] + 14}" y="${NODES[from][1] + 20}" style="fill:var(--blue);font-weight:700">You</text>
+    <path d="M${NODES[to][0]} ${NODES[to][1]} l-11 -20 a12 12 0 1 1 22 0 z" fill="var(--sun)" stroke="#fff" stroke-width="2"/>
+    <line x1="30" y1="866" x2="141" y2="866" stroke="var(--mute)" stroke-width="2"/><text x="148" y="871" class="s">≈ 50 m</text>`;
   document.getElementById('rsum').innerHTML = from === to ? '<span>You are already here.</span>'
-    : `<b>${r.min} min walk</b><span>${r.m} m to ${esc(ROOMS[to]?.name || NODES_LABEL(to))}</span>`;
+    : `<b>${r.min} min walk</b><span>About ${r.m} m to ${esc(ROOMS[to]?.name || NODES_LABEL(to))}</span>`;
   document.getElementById('dirs').innerHTML = from === to ? '' : directions(r.path).map(s => `<li>${s}</li>`).join('');
-  const list = Object.keys(ROOMS).map(id => ({id, ...route(from, id)})).sort((a, b) => a.m - b.m);
+  const list = Object.keys(ROOMS).map(id => ({id, ...route(from, id)}));
   document.getElementById('plist').innerHTML = list.map(x => { const k = byId(ROOMS[x.id].kb);
     return `<div class="pitem${x.id === to ? ' on' : ''}"><div><b>${esc(ROOMS[x.id].name)}</b><small>${esc(ROOMS[x.id].note)} · ${x.min} min, ${x.m} m</small></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${k ? badge(k) : ''}<button class="vote" data-route="${x.id}">Route</button></div></div>`; }).join('');
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${k ? badge(k) : ''}<button class="vote" data-route="${x.id}">Route</button></div></div>`; }).join('')
+    + OFFSITE.map(o => `<div class="pitem"><div><b>${esc(o.name)}</b><small>${esc(o.note)} · listed by Sunway University</small></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge official">Official</span><a class="vote" style="text-decoration:none;display:inline-grid;place-items:center" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.q)}" target="_blank" rel="noopener">Open in Maps</a></div></div>`).join('');
 }
 fromSel.addEventListener('change', () => { renderMap(); saveMap(); });
 toSel.addEventListener('change', () => { renderMap(); saveMap(); });
 const saveMap = () => { try { localStorage.setItem(LS + '.map', JSON.stringify({from:fromSel.value, to:toSel.value})); } catch(e){} };
-try { const mp = JSON.parse(localStorage.getItem(LS + '.map')); if (mp) { fromSel.value = mp.from || 'hub'; toSel.value = mp.to || 'nearest'; } } catch(e){}
+try { const mp = JSON.parse(localStorage.getItem(LS + '.map')); if (mp) { if (NODES[mp.from]) fromSel.value = mp.from; toSel.value = mp.to === 'nearest' || NODES[mp.to] ? mp.to : 'nearest'; } } catch(e){}
 document.getElementById('map').addEventListener('click', e => {
   const g = e.target.closest('[data-b]'); if (!g || g.dataset.b === 'masjid') return;
   fromSel.value = g.dataset.b; renderMap(); saveMap(); toast('Starting point set to ' + NODES_LABEL(g.dataset.b) + '.');
@@ -1059,8 +1104,8 @@ document.getElementById('evForm').addEventListener('submit', e => {
 function eventsReply(){
   const t = todayStr(), up = allEvents().filter(e => e.start && evEnd(e) >= t && !disputed(e)).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
   const recent = allEvents().filter(e => e.start && evEnd(e) < t).sort((a, b) => b.start.localeCompare(a.start)).slice(0, 2);
-  if (up.length) return `<div class="bubble">Coming up:</div>${up.map(evCard).join('')}<button class="link" data-go="events">Open the events calendar</button>`;
-  return `<div class="bubble">No society events are listed after today in Sunway's public listings yet. The most recent ones were:</div>${recent.map(evCard).join('')}
+  if (up.length) return `<div class="bubble">Coming up. Tap a card for details.</div><div class="minirow">${up.map(mini).join('')}</div><button class="link" data-go="events">Open the events calendar</button>`;
+  return `<div class="bubble">No society events are listed after today in Sunway's public listings yet. The most recent ones were (tap for details):</div><div class="minirow">${recent.map(mini).join('')}</div>
     <button class="link" data-go="events">Open the events calendar</button> · <button class="link" data-go="events" data-addev="1">Add an event you know about</button>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-addev]')) document.querySelector('details.addev').open = true; });
