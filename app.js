@@ -20,13 +20,23 @@ const NAV = [
   {id:'lostfound', href:'lostfound.html', label:'Lost & Found'},
   {id:'duas', href:'duas.html', label:'Duas & Sunnahs'}
 ];
-const LOGO = `<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#f29100"/><path d="M8 14.5l4 4 8-9" stroke="#233369" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/* CampusLoop mark: a loop (students checking each other's answers, round and round) around a sun
+   rising over a campus skyline. Original artwork, not based on any university crest or logo. */
+const MARK = (size = 32) => `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">
+  <circle cx="16" cy="16" r="15" fill="#1d2a5c"/>
+  <path d="M16 4.2A11.8 11.8 0 1 1 5.6 10.4" fill="none" stroke="#f29100" stroke-width="3" stroke-linecap="round"/>
+  <path d="M3.4 6.9l2.2 3.9 4.2-1.6" fill="none" stroke="#f29100" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.2 19.2a5.8 5.8 0 0 1 11.6 0z" fill="#ffd166"/>
+  <path d="M16 10.3v2.1M11.4 12.3l1.4 1.5M20.6 12.3l-1.4 1.5" stroke="#ffd166" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M8.2 23.4h3v-2.6h2.4v2.6h4.8v-3.6h2.4v3.6h3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+const LOGO = MARK(34);
 const navLinks = () => NAV.map(n => `<a href="${n.href}"${n.id === PAGE ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
 
 function buildShell(){
   const h = $('site-header');
   h.innerHTML = `<div class="wrap">
-    <a class="logo" href="index.html" aria-label="CampusLoop home">${LOGO}<span>CampusLoop</span></a>
+    <a class="logo" href="index.html" aria-label="CampusLoop home">${LOGO}<span class="wm">Campus<b>Loop</b></span></a>
     <nav class="topnav" aria-label="Main">${navLinks()}</nav>
     <div class="pray" id="pray">
       <button class="hbtn" id="prayBtn" type="button" aria-expanded="false" aria-controls="prayPop">
@@ -51,8 +61,9 @@ function buildShell(){
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>
     </button>
   </div>`;
+  document.querySelectorAll('[data-mark]').forEach(el => { el.outerHTML = MARK(+el.dataset.mark || 26); });
   $('site-footer').innerHTML = `<div class="wrap">
-    <b style="font:800 20px Archivo,sans-serif">CampusLoop</b>
+    <span class="logo">${MARK(34)}<span class="wm">Campus<b>Loop</b></span></span>
     <p>Official answers come from Sunway's public pages, linked in each answer; check them before relying on hours. Student reports, Lost & Found posts and vote counts are demo samples. Everything you add is saved in this browser only; a shared database would make it visible to every student. CampusLoop is a student project, not an official Sunway service.</p>
   </div>`;
   document.body.insertAdjacentHTML('beforeend', `
@@ -68,6 +79,21 @@ function buildShell(){
     <div class="ping" id="ping" role="alert" aria-live="assertive"></div>`);
 }
 buildShell();
+
+/* ---------- Scroll reveals (IntersectionObserver; skipped under reduced motion) ---------- */
+const io = 'IntersectionObserver' in window && !reduceMotion()
+  ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin:'0px 0px -6% 0px'})
+  : null;
+function rv(el, i = 0){ if (!io || !el || el.classList.contains('rv')) return; el.classList.add('rv'); el.style.setProperty('--i', i); io.observe(el); }
+/* stagger a grid's children the first time it renders; later re-renders (votes, filters) show at once */
+function stagger(box){
+  if (!io || !box || box.dataset.rvDone) return;
+  box.dataset.rvDone = '1';
+  [...box.children].forEach((c, i) => rv(c, i % 8));
+}
+function revealPage(){
+  document.querySelectorAll('main .pagehead .wrap > *, main section h2, main section .kicker, main .panel, main aside.form, main .legend .stats').forEach((el, i) => rv(el, i % 4));
+}
 
 /* ---------- Mobile drawer: backdrop, Esc, link click, focus trap, focus return ---------- */
 const drawer = $('drawer'), menuBtn = $('menuBtn');
@@ -535,6 +561,11 @@ function hotKeep(fields, more){
   return {snap, restore(d){ if (d?.draft) for (const i of fields) if ($(i) && d.draft[i] != null) { if ($(i).type === 'checkbox') $(i).checked = !!d.draft[i]; else $(i).value = d.draft[i]; } }};
 }
 function boot(start){
-  const go = d => { start(d || {}); renderPrayer(); checkReminders(); };
+  const go = d => {
+    start(d || {}); renderPrayer(); checkReminders();
+    revealPage();
+    ['cards', 'lfGrid', 'duaGrid', 'evList'].forEach(id => stagger($(id)));
+    document.querySelectorAll('main .tiers').forEach(stagger);
+  };
   window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data ?? {});
 }
