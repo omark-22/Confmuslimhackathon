@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student reports · CampusLoop</title>
+<meta name="claude:search" content="CampusLoop is a student-built campus assistant for Sunway University in Bandar Sunway. The student reports page lists everything students have added, with Confirm and Dispute votes, filters by topic and trust level, and a form to submit a report.">
+<meta name="description" content="Student reports about Sunway campus, confirmed or disputed by classmates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("campusloop.v1.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="reports">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site" id="site-header"></header>
+<main id="main">
+<section id="board">
+  <div class="wrap">
+    <h1>Student reports</h1>
+    <p class="kicker">Everything students have added, newest checks first. Confirm what you have seen yourself; dispute what is wrong. One vote per report.</p>
+    <div class="board">
+      <div>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search reports" aria-label="Search reports">
+          <select id="topicFilter" aria-label="Filter by topic"></select>
+          <div class="seg" id="tierFilter" role="group" aria-label="Filter by trust level">
+            <button type="button" data-t="all" aria-pressed="true">All</button>
+            <button type="button" data-t="verified" aria-pressed="false">Verified</button>
+            <button type="button" data-t="unverified" aria-pressed="false">Unverified</button>
+            <button type="button" data-t="disputed" aria-pressed="false">Disputed</button>
+          </div>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+
+      <aside class="form" id="add">
+        <h3>Add what you know</h3>
+        <p class="hint" style="margin-top:6px">Your report starts as Unverified. It becomes Community verified once enough classmates confirm it.</p>
+        <form id="tipForm">
+          <label>Topic<select id="fTopic" required></select></label>
+          <label>Where on campus<input id="fPlace" maxlength="80" placeholder="e.g. Library, Level 1 printing room"></label>
+          <label>What you found out<textarea id="fClaim" required minlength="12" maxlength="280" placeholder="e.g. The printing room closes at 9 PM on weekends."></textarea><span class="hint" id="count">0 / 280</span></label>
+          <label class="row"><input type="checkbox" id="fConflict"> This contradicts the official answer</label>
+          <label>Your name or initials (optional)<input id="fName" maxlength="40" placeholder="Anonymous student"></label>
+          <button class="btn" type="submit">Submit report</button>
+        </form>
+        <label class="toggle"><input type="checkbox" id="demo"> Pitch demo mode: every vote click counts as a different student</label>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="trust" class="alt">
+  <div class="wrap">
+    <h2>How a student report becomes an answer</h2>
+    <p class="kicker">Votes measure agreement, not truth, so they never overwrite the university's own information. A report that contradicts it is shown beside it, labelled, until staff update the record.</p>
+    <div class="flow">
+      <div class="step" style="--c:var(--unv)"><b>1. Submitted</b><p>A student adds what they saw: the place, the claim, and whether it contradicts the official answer. It starts as Unverified.</p></div>
+      <div class="step" style="--c:var(--unv)"><b>2. Checked by peers</b><p>Classmates who have been there tap Confirm or Dispute. Each confirmation refreshes the "last verified" date.</p></div>
+      <div class="step" style="--c:var(--ver)"><b>3. Community verified</b><p>At 5 or more confirmations and 80% agreement, the report is promoted. Heavily disputed reports are hidden from answers.</p></div>
+      <div class="step" style="--c:var(--off)"><b>4. Flagging the official record</b><p>If a verified report contradicts an official answer, the answer shows the conflict and drops to Medium confidence until staff update it.</p></div>
+    </div>
+    <div class="rule">
+      <div><h3>Confidence, in plain terms</h3><p>High: official and unchallenged, or verified by 10+ students. Medium: verified by 5 to 9, or official but contradicted. Low: unverified, so check before you rely on it.</p></div>
+      <div><h3>Answers stay specific</h3><p>Every answer shows a location, the claim, how many students agree, when it was last verified and a confidence level, so you know what to expect before you walk across campus.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="reports.js"></script>
+</body>
+</html>

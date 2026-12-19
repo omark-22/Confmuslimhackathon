@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events & map · CampusLoop</title>
+<meta name="claude:search" content="CampusLoop is a student-built campus assistant for Sunway University in Bandar Sunway. The events and map page has a calendar of society events from public listings, with time, place and price where listed, and a 2D campus map with walking directions to the nearest surau or masjid.">
+<meta name="description" content="Society events calendar and a walking map of Sunway campus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("campusloop.v1.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="events">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site" id="site-header"></header>
+<main id="main">
+<section id="events" class="alt">
+  <div class="wrap">
+    <h1>Society events</h1>
+    <p class="kicker">Events from Sunway's public listings, with a link to each source. Where a listing gives no time or price, it says so; if you know, add the event and classmates can confirm it.</p>
+    <div class="cols">
+      <div class="panel">
+        <div class="calhead">
+          <h3 id="calTitle"></h3>
+          <button class="nav-b" type="button" id="calPrev" aria-label="Previous month">‹</button>
+          <button class="nav-b" type="button" id="calToday">Today</button>
+          <button class="nav-b" type="button" id="calNext" aria-label="Next month">›</button>
+        </div>
+        <div class="grid" id="calGrid"></div>
+      </div>
+      <div>
+        <div class="calhead"><h3 id="evTitle" style="font-size:19px"></h3><button class="link" type="button" id="evAll" hidden>Whole month</button></div>
+        <div class="evs" id="evList"></div>
+        <details class="addev" id="addev">
+          <summary>Add an event you know about</summary>
+          <form id="evForm">
+            <label>Event name<input id="eTitle" required maxlength="90"></label>
+            <label>Society or organiser<input id="eOrg" required maxlength="80" placeholder="e.g. Sunway University Student Council"></label>
+            <div class="f2"><label>Date<input id="eDate" type="date" required></label><label>Time<input id="eTime" maxlength="40" placeholder="e.g. 7 PM to 10 PM"></label></div>
+            <div class="f2"><label>Location<input id="ePlace" maxlength="80" placeholder="e.g. Sunway Square"></label><label>Price<input id="ePrice" maxlength="40" placeholder="e.g. Free, RM15"></label></div>
+            <button class="btn" type="submit">Add event</button>
+            <span class="hint">It shows as Unverified until classmates confirm it.</span>
+          </form>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mapsec">
+  <div class="wrap">
+    <h2>Find your way</h2>
+    <p class="kicker">Pick where you are and where you're going. Leave it on "Nearest prayer space" to get the closest musolla, surau or masjid.</p>
+    <div class="cols">
+      <div class="panel">
+        <div class="mctl">
+          <label>You are at<select id="from"></select></label>
+          <label>Go to<select id="to"></select></label>
+        </div>
+        <div class="mwrap"><svg class="map" id="map" viewBox="0 0 760 880" role="img" aria-label="Campus map with walking route"></svg></div>
+        <p class="hint" style="margin-top:10px">Tap a building to set where you are. Traced from the Sunway campus map; distances are approximate.</p>
+      </div>
+      <div class="panel">
+        <div class="rsum" id="rsum" style="margin-top:0"></div>
+        <ol class="dirs" id="dirs"></ol>
+        <div class="sub">Prayer spaces by walking distance</div>
+        <div class="plist" id="plist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="events-map.js"></script>
+</body>
+</html>
