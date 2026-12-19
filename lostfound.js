@@ -122,7 +122,7 @@ function submitLF(form){
   toast(kind === 'lost' ? 'Posted. Classmates can now look out for it.' : 'Posted. Thanks for handing it in.');
   document.getElementById(post.id)?.scrollIntoView({behavior:smooth(), block:'center'});
 }
-$('lfForm').addEventListener('submit', e => { e.preventDefault(); submitLF(e.target); });
+$('lfForm').addEventListener('submit', e => { e.preventDefault(); requireVerified(() => submitLF(e.target)); });
 
 pageRender = renderLF;
 const hot = hotKeep(['lName', 'lPlace', 'lWhen', 'lDesc']);

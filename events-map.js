@@ -31,7 +31,7 @@ function submitEvent(form){
   const d = parse(v('eDate')); calY = d.getFullYear(); calM = d.getMonth(); selDay = null;
   form.reset(); renderCal(); hot.snap(); toast('Event added as Unverified. Classmates can confirm it.');
 }
-$('evForm').addEventListener('submit', e => { e.preventDefault(); submitEvent(e.target); });
+$('evForm').addEventListener('submit', e => { e.preventDefault(); requireVerified(() => submitEvent(e.target)); });
 
 /* ---------- Map ---------- */
 function directions(path){
