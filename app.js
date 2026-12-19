@@ -9,6 +9,10 @@ const $ = id => document.getElementById(id);
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth = () => reduceMotion() ? 'auto' : 'smooth';
 const PAGE = document.body.dataset.page || 'home';
+/* Student email domain for the demo verification (see verifyStudentEmail below) */
+const STUDENT_EMAIL_DOMAIN = "imail.sunway.edu.my";
+const LS = 'campusloop.v1';              // localStorage key prefix
+const VERIFY_KEY = LS + '.verified';
 let tt;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); }
 
@@ -64,6 +68,7 @@ function buildShell(){
   document.querySelectorAll('[data-mark]').forEach(el => { el.outerHTML = MARK(+el.dataset.mark || 26); });
   $('site-footer').innerHTML = `<div class="wrap">
     <span class="logo">${MARK(34)}<span class="wm">Campus<b>Loop</b></span></span>
+    <p class="vstatus" id="vStatus"></p>
     <p>Official answers come from Sunway's public pages, linked in each answer; check them before relying on hours. Student reports, Lost & Found posts and vote counts are demo samples. Everything you add is saved in this browser only; a shared database would make it visible to every student. CampusLoop is a student project, not an official Sunway service.</p>
   </div>`;
   document.body.insertAdjacentHTML('beforeend', `
@@ -76,9 +81,78 @@ function buildShell(){
     </div>
     <div class="toast" id="toast" role="status"></div>
     <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><button class="x" type="button" id="mClose">Close</button><div id="mBody"></div></div></div>
-    <div class="ping" id="ping" role="alert" aria-live="assertive"></div>`);
+    <div class="ping" id="ping" role="alert" aria-live="assertive"></div>
+    <div class="modal" id="verify" hidden><div class="sheet vsheet" role="dialog" aria-modal="true" aria-labelledby="vTitle" aria-describedby="vDemo">
+      <button class="x" type="button" data-vclose>Cancel</button>
+      <h3 id="vTitle">Verify your student email</h3>
+      <p class="demo-tag" id="vDemo">Demo verification, not secure yet. It only checks the address ends in @${STUDENT_EMAIL_DOMAIN}; no email is sent.</p>
+      <p class="hint">Only Sunway students can post, so classmates know reports and items come from campus.</p>
+      <form id="vForm" novalidate>
+        <label>Student email<input id="vEmail" type="email" autocomplete="email" inputmode="email" placeholder="yourid@${STUDENT_EMAIL_DOMAIN}" required></label>
+        <p class="formerr" id="vErr" role="alert"></p>
+        <button class="btn" type="submit">Verify and continue</button>
+      </form>
+    </div></div>`);
 }
 buildShell();
+
+/* ---------- Student email verification: DEMO PLACEHOLDER, NOT SECURE ----------
+   Posting a report, an event or a Lost & Found item asks for a student email first.
+   This stub only checks the domain in the browser and remembers the answer in localStorage,
+   which anyone can edit. It is a placeholder for the real flow, not a security control. */
+
+/* Returns {ok, email} or {ok:false, reason}. Demo only: a domain check, nothing is sent anywhere. */
+function verifyStudentEmail(email){
+  const e = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+$/.test(e)) return {ok:false, reason:'Enter an email address, like yourid@' + STUDENT_EMAIL_DOMAIN + '.'};
+  if (!e.endsWith('@' + STUDENT_EMAIL_DOMAIN)) return {ok:false, reason:'Use your student email ending in @' + STUDENT_EMAIL_DOMAIN + '.'};
+  /* ===================== REAL VERIFICATION PLUGS IN HERE =====================
+     Replace the lines below with a server round trip, for example:
+       1. POST /api/verify/start   {email}        -> the server emails a one-time code
+       2. POST /api/verify/confirm {email, code}  -> the server sets a signed, httpOnly session cookie
+     or send the student to the university's SSO (OIDC or SAML) and take the verified email from the
+     ID token. Either way the server, not this page, must decide who is verified, and must check the
+     session again on every post. Nothing stored in localStorage can be trusted.
+     ========================================================================== */
+  try { localStorage.setItem(VERIFY_KEY, JSON.stringify({email:e, at:Date.now(), demo:true})); } catch(err){}
+  return {ok:true, email:e};
+}
+function verifiedEmail(){ try { const v = JSON.parse(localStorage.getItem(VERIFY_KEY)); return v?.email && v.email.endsWith('@' + STUDENT_EMAIL_DOMAIN) ? v.email : ''; } catch(e){ return ''; } }
+function signOutDemo(){ try { localStorage.removeItem(VERIFY_KEY); } catch(e){} paintVerified(); toast('Signed out of the demo verification.'); }
+
+let vPending = null, vFrom = null;
+/* Run action() now if verified, otherwise ask for the student email first and run it after. */
+function requireVerified(action){
+  if (verifiedEmail()) { action(); return; }
+  vPending = action; vFrom = document.activeElement;
+  $('vErr').textContent = ''; $('verify').hidden = false; document.body.classList.add('locked');
+  setTimeout(() => $('vEmail').focus(), 30);
+}
+function closeVerify(){ $('verify').hidden = true; document.body.classList.remove('locked'); vPending = null; vFrom?.focus?.(); }
+$('verify').addEventListener('click', e => { if (e.target.id === 'verify' || e.target.closest('[data-vclose]')) closeVerify(); });
+$('verify').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeVerify(); return; }
+  if (e.key !== 'Tab') return;
+  const f = focusables($('verify')); if (!f.length) return;
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+  else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+});
+$('vForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const r = verifyStudentEmail($('vEmail').value);
+  if (!r.ok) { $('vErr').textContent = r.reason; $('vEmail').focus(); return; }
+  const run = vPending; vPending = null;
+  closeVerify(); paintVerified();
+  toast('Verified as ' + r.email + ' (demo).');
+  run?.();
+});
+function paintVerified(){
+  const el = $('vStatus'); if (!el) return;
+  const em = verifiedEmail();
+  el.innerHTML = em ? `Posting as ${esc(em)} (demo verification, not secure yet) · <button class="link" type="button" id="vOut">Sign out</button>` : 'Posting needs a student email (demo verification, not secure yet).';
+}
+document.addEventListener('click', e => { if (e.target.id === 'vOut') signOutDemo(); });
+paintVerified();
 
 /* ---------- Scroll reveals (IntersectionObserver; skipped under reduced motion) ---------- */
 const io = 'IntersectionObserver' in window && !reduceMotion()
@@ -124,7 +198,6 @@ drawer.addEventListener('keydown', e => {
 matchMedia('(min-width:1181px)').addEventListener('change', e => { if (e.matches) closeDrawer(); });
 
 /* ---------- Saved state (this browser only) ---------- */
-const LS = 'campusloop.v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){}
 /* Schema 2 stores lastConfirmedAt timestamps instead of "YYYY-MM-DD" day strings.

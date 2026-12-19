@@ -63,7 +63,7 @@ function submitReport(form){
   refresh(); hot.snap();
   toast('Report added as Unverified. Classmates can now confirm it.');
 }
-$('tipForm').addEventListener('submit', e => { e.preventDefault(); submitReport(e.target); });
+$('tipForm').addEventListener('submit', e => { e.preventDefault(); requireVerified(() => submitReport(e.target)); });
 
 /* Pre-fill from "Add a report" in the chat */
 function takePrefill(){
